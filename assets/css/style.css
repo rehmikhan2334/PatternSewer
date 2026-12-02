@@ -3,22 +3,22 @@
    Palette: Midnight ink · Royal violet · Coral rose · Honey gold
    ========================================================= */
 :root {
-  --ink: #16142a;
-  --ink-2: #2a2745;
-  --primary: #5b3fd9;
-  --primary-2: #8b5cf6;
-  --accent: #ff6b6b;
-  --gold: #ffb547;
-  --mint: #2ec4b6;
-  --sky: #4ea8ff;
-  --bg: #fbf9f7;
-  --bg-2: #f4f0fb;
+  --ink: #141226;
+  --ink-2: #26223f;
+  --primary: #5434c9;
+  --primary-2: #7c5cf0;
+  --accent: #ec6a7d;
+  --gold: #f2b54a;
+  --mint: #22b3a6;
+  --sky: #4e9cf0;
+  --bg: #faf8f6;
+  --bg-2: #f3f0f8;
   --surface: #ffffff;
   --text: #1d1b30;
   --muted: #6b6880;
   --line: #ece8f2;
-  --grad: linear-gradient(135deg, #5b3fd9 0%, #8b5cf6 45%, #ff6b6b 100%);
-  --grad-soft: linear-gradient(135deg, #efeaff 0%, #fff0ee 100%);
+  --grad: linear-gradient(135deg, #4a2fbd 0%, #6f4fe6 55%, #c25a8f 100%);
+  --grad-soft: linear-gradient(135deg, #f1edfb 0%, #fbf1f2 100%);
   --radius: 20px;
   --radius-sm: 12px;
   --shadow: 0 10px 30px -12px rgba(38, 24, 92, .18);
@@ -226,8 +226,8 @@ em.hl, .hl { font-style: italic; background: var(--grad); -webkit-background-cli
 /* Illustrated art swatches */
 .art { position: relative; width: 100%; height: 100%; display: grid; place-items: center; overflow: hidden; --c1: #5b3fd9; --c2: #8b5cf6; --pat: rgba(255,255,255,.22); background-color: var(--c1); }
 .art img { width: 100% !important; height: 100% !important; object-fit: cover; }
-.tone-rose { --c1: #ff6b6b; --c2: #ff9a8b; } .tone-violet { --c1: #5b3fd9; --c2: #8b5cf6; } .tone-gold { --c1: #f59e0b; --c2: #ffc94d; }
-.tone-mint { --c1: #14b8a6; --c2: #5eead4; } .tone-sky { --c1: #3b82f6; --c2: #7dd3fc; } .tone-ink { --c1: #2a2745; --c2: #5b3fd9; } .tone-coral { --c1: #f97316; --c2: #ff6b6b; }
+.tone-rose { --c1: #d9566c; --c2: #f08a99; } .tone-violet { --c1: #4a2fbd; --c2: #7c5cf0; } .tone-gold { --c1: #d99a2b; --c2: #f2c46b; }
+.tone-mint { --c1: #1a9c90; --c2: #4fcfc1; } .tone-sky { --c1: #3577d6; --c2: #74b4f2; } .tone-ink { --c1: #26223f; --c2: #4a2fbd; } .tone-coral { --c1: #d9663c; --c2: #ec6a7d; }
 .art { background-image: linear-gradient(135deg, var(--c1), var(--c2)); }
 .art::before { content: ""; position: absolute; inset: 0; opacity: 1; }
 .pat-dots::before { background-image: radial-gradient(var(--pat) 2.5px, transparent 3px); background-size: 22px 22px; }
@@ -661,3 +661,18 @@ textarea.input { min-height: 160px; resize: vertical; }
 }
 html, body { overflow-x: clip; }
 .product > *, .article-head > *, .split > *, .contact > *, .cart > *, .hero__grid > * { min-width: 0; }
+
+/* ---------- Refined look v2 ---------- */
+.card__media::after { content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; background: linear-gradient(180deg, rgba(20,18,38,0) 55%, rgba(20,18,38,.38) 100%); }
+.card__media .badge, .card__media .chip-pdf { z-index: 4; }
+.art--photo-ok .art__icon, .art--photo-ok .art__ring, .art--photo-ok .art__blob, .art--photo-ok .art__stitch { opacity: 0; }
+.card { box-shadow: 0 1px 2px rgba(20,18,38,.04), 0 8px 24px -16px rgba(20,18,38,.12); }
+.card:hover { box-shadow: 0 30px 60px -24px rgba(52,30,140,.28); }
+.section--tint { background: linear-gradient(180deg, var(--bg-2), var(--bg)); }
+.nl-band { background: linear-gradient(135deg, #1e1745 0%, #3d2a9a 55%, #8e3f74 100%); background-size: 200% 200%; }
+.promo { background: radial-gradient(120% 140% at 100% 0%, #2c2160 0%, var(--ink) 55%); }
+.eyebrow { background: rgba(84,52,201,.08); }
+.price { color: var(--ink); }
+[data-theme="dark"] .price { color: var(--text); }
+.cat-tile i { background: linear-gradient(135deg, #efeafc, #fbeff1); }
+.btn--primary { box-shadow: 0 12px 26px -12px rgba(74,47,189,.7); }

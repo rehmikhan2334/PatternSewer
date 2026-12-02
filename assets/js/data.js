@@ -4,6 +4,7 @@
    browser (localStorage). "Reset demo data" restores it.
    ========================================================= */
 window.PS_SEED = {
+  version: 3, // bump to refresh content saved in visitors' browsers
   settings: {
     siteName: "PatternSewer",
     tagline: "A little creativity. A lot of heart.",

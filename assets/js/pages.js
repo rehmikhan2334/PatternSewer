@@ -404,7 +404,7 @@
           <${i === 0 ? "h1" : "h2"} class="slide__title">${s.title.replace(/<em>/g, '<em class="hl hl--light">')}</${i === 0 ? "h1" : "h2"}>
           <p class="slide__text">${esc(s.text)}</p>
           <div class="hero__cta"><a class="btn btn--primary" href="${esc(s.cta[1])}">${esc(s.cta[0])} <i class="fa-solid fa-arrow-right"></i></a>${s.cta2 ? `<a class="btn btn--glass" href="${esc(s.cta2[1])}">${esc(s.cta2[0])}</a>` : ""}</div>
-          ${i === 0 ? `<div class="hero__note"><div class="avatars"><span style="background:#ff6b6b">E</span><span style="background:#5b3fd9">S</span><span style="background:#2ec4b6">A</span><span style="background:#ffb547">H</span></div><div>Made for beginners, dreamers, and everyday makers.<br><span class="hero__heart">a little handmade happiness ♡</span></div></div>` : ""}
+          ${i === 0 ? `<div class="hero__note"><div class="avatars"><span style="background:#ec6a7d">E</span><span style="background:#5434c9">S</span><span style="background:#2ec4b6">A</span><span style="background:#ffb547">H</span></div><div>Made for beginners, dreamers, and everyday makers.<br><span class="hero__heart">a little handmade happiness ♡</span></div></div>` : ""}
         </div></div></div>`).join("") +
       `<button class="slider__arrow slider__arrow--prev" aria-label="Previous slide"><i class="fa-solid fa-chevron-left"></i></button><button class="slider__arrow slider__arrow--next" aria-label="Next slide"><i class="fa-solid fa-chevron-right"></i></button>
        <div class="slider__dots">${slides.map((_, i) => `<button aria-label="Go to slide ${i + 1}" class="${i === 0 ? "on" : ""}" data-i="${i}"><span></span></button>`).join("")}</div>`;

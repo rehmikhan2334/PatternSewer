@@ -92,8 +92,8 @@
       const kpi = (icon, bg, l, v, tr) => `<div class="kpi"><div class="kpi__top"><span class="l">${l}</span><span class="kpi__icon" style="background:${bg}"><i class="fa-solid ${icon}"></i></span></div><b>${v}</b><span class="trend ${tr.startsWith("-") ? "down" : ""}"><i class="fa-solid fa-arrow-trend-${tr.startsWith("-") ? "down" : "up"}"></i> ${tr} vs last month</span></div>`;
       const top = DB.tutorials.slice().sort((a, b) => (b.views || 0) - (a.views || 0)).slice(0, 5); const maxV = top[0] ? top[0].views : 1;
       return `<div class="kpis">
-          ${kpi("fa-sack-dollar", "linear-gradient(135deg,#5b3fd9,#8b5cf6)", "Total revenue", money(rev), "+17.6%")}
-          ${kpi("fa-receipt", "linear-gradient(135deg,#ff6b6b,#ff9a8b)", "Orders", DB.orders.length, "+12.4%")}
+          ${kpi("fa-sack-dollar", "linear-gradient(135deg,#5434c9,#7c5cf0)", "Total revenue", money(rev), "+17.6%")}
+          ${kpi("fa-receipt", "linear-gradient(135deg,#ec6a7d,#ff9a8b)", "Orders", DB.orders.length, "+12.4%")}
           ${kpi("fa-envelope-open-text", "linear-gradient(135deg,#14b8a6,#5eead4)", "Subscribers", DB.subscribers.length, "+8.1%")}
           ${kpi("fa-download", "linear-gradient(135deg,#f59e0b,#ffc94d)", "Free downloads", dls.toLocaleString(), "+21.3%")}
         </div>
@@ -120,9 +120,9 @@
       const dark = document.documentElement.dataset.theme === "dark"; const tc = dark ? "#a5a2bd" : "#6b6880", gc = dark ? "#2b2748" : "#ece8f2";
       Chart.defaults.font.family = "Plus Jakarta Sans"; Chart.defaults.color = tc;
       const ctx = $("#cRev").getContext("2d"); const g = ctx.createLinearGradient(0, 0, 0, 290); g.addColorStop(0, "rgba(91,63,217,.35)"); g.addColorStop(1, "rgba(91,63,217,0)");
-      charts.push(new Chart(ctx, { type: "line", data: { labels: DB.revenue.map((r) => r.m), datasets: [{ label: "Revenue", data: DB.revenue.map((r) => r.v), borderColor: "#5b3fd9", backgroundColor: g, fill: true, tension: .4, borderWidth: 3, pointBackgroundColor: "#fff", pointBorderColor: "#5b3fd9", pointBorderWidth: 3, pointRadius: 5 }, { label: "Orders × 10", data: DB.revenue.map((r) => Math.round(r.v / 9)), borderColor: "#ff6b6b", borderDash: [6, 6], tension: .4, borderWidth: 2, pointRadius: 0 }] }, options: { maintainAspectRatio: false, plugins: { legend: { position: "bottom", labels: { usePointStyle: true } } }, scales: { x: { grid: { display: false } }, y: { grid: { color: gc }, ticks: { callback: (v) => "$" + v } } } } }));
+      charts.push(new Chart(ctx, { type: "line", data: { labels: DB.revenue.map((r) => r.m), datasets: [{ label: "Revenue", data: DB.revenue.map((r) => r.v), borderColor: "#5434c9", backgroundColor: g, fill: true, tension: .4, borderWidth: 3, pointBackgroundColor: "#fff", pointBorderColor: "#5434c9", pointBorderWidth: 3, pointRadius: 5 }, { label: "Orders × 10", data: DB.revenue.map((r) => Math.round(r.v / 9)), borderColor: "#ec6a7d", borderDash: [6, 6], tension: .4, borderWidth: 2, pointRadius: 0 }] }, options: { maintainAspectRatio: false, plugins: { legend: { position: "bottom", labels: { usePointStyle: true } } }, scales: { x: { grid: { display: false } }, y: { grid: { color: gc }, ticks: { callback: (v) => "$" + v } } } } }));
       const byCat = {}; DB.products.forEach((p) => (byCat[cat(p.category).short] = (byCat[cat(p.category).short] || 0) + (p.sales || 0) * p.price));
-      charts.push(new Chart($("#cCat"), { type: "doughnut", data: { labels: Object.keys(byCat), datasets: [{ data: Object.values(byCat), backgroundColor: ["#ff6b6b", "#5b3fd9", "#f59e0b", "#14b8a6", "#3b82f6", "#2a2745", "#f97316"], borderWidth: 0, hoverOffset: 10 }] }, options: { maintainAspectRatio: false, cutout: "68%", plugins: { legend: { position: "bottom", labels: { usePointStyle: true, boxWidth: 8 } } } } }));
+      charts.push(new Chart($("#cCat"), { type: "doughnut", data: { labels: Object.keys(byCat), datasets: [{ data: Object.values(byCat), backgroundColor: ["#ec6a7d", "#5434c9", "#f59e0b", "#14b8a6", "#3b82f6", "#2a2745", "#f97316"], borderWidth: 0, hoverOffset: 10 }] }, options: { maintainAspectRatio: false, cutout: "68%", plugins: { legend: { position: "bottom", labels: { usePointStyle: true, boxWidth: 8 } } } } }));
     } },
 
     orders: { title: "Orders", sub: () => DB.orders.length + " orders", render() {

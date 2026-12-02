@@ -17,6 +17,12 @@
   if (!DB) { DB = clone(window.PS_SEED); safe.set(KEY, JSON.stringify(DB)); }
   // add any new seed keys
   Object.keys(window.PS_SEED).forEach((k) => { if (DB[k] === undefined) DB[k] = clone(window.PS_SEED[k]); });
+  // New site version: refresh content (images, slides, texts) but keep orders/subscribers/messages
+  if (DB.version !== window.PS_SEED.version) {
+    ["version", "categories", "tutorials", "products", "freePatterns", "supplies", "policies", "slides"].forEach((k) => (DB[k] = clone(window.PS_SEED[k])));
+    DB.settings = Object.assign({}, clone(window.PS_SEED.settings), { adminPass: DB.settings && DB.settings.adminPass, adminEmail: DB.settings && DB.settings.adminEmail });
+    safe.set(KEY, JSON.stringify(DB));
+  }
 
   const Store = {
     all: () => DB,
@@ -84,7 +90,7 @@
     return `<div class="art tone-${c.tone} pat-${p} ${opts.cls || ""}" role="img" aria-label="${esc(item.title || item.name)} illustration">
       <span class="art__blob"></span><span class="art__ring"></span>
       <i class="fa-solid ${item.icon || c.icon} art__icon"></i>
-      <span class="art__stitch"></span>${item.image ? `<img class="art__photo" src="${esc(item.image)}" alt="${esc(item.title || item.name)}" loading="lazy" decoding="async" onerror="this.remove()">` : ""}</div>`;
+      <span class="art__stitch"></span>${item.image ? `<img class="art__photo" src="${esc(item.image)}" alt="${esc(item.title || item.name)}" loading="lazy" decoding="async" onload="this.parentNode.classList.add('art--photo-ok')" onerror="this.remove()">` : ""}</div>`;
   }
 
   function toast(msg, type = "ok") {
