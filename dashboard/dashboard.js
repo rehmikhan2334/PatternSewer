@@ -15,7 +15,19 @@
   const slugify = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
   const charts = [];
   const API = PS.Api;
-  const CONTENT = ["settings", "categories", "tutorials", "products", "freePatterns", "supplies", "policies", "slides"];
+  const CONTENT = ["settings", "categories", "tutorials", "products", "freePatterns", "supplies", "policies", "slides", "pageSeo"];
+  /* SEO fields block used in the product / tutorial / category editors */
+  const seoBlock = (x, auto) => `<div class="full seo-box"><h4><i class="fa-brands fa-google"></i> SEO <small class="muted">— leave blank for automatic</small></h4>
+    <div class="serp"><span class="serp__url">${esc(auto.url)}</span><span class="serp__title" id="serpT">${esc(x.seoTitle || auto.title)}</span><span class="serp__desc" id="serpD">${esc(x.metaDescription || auto.desc)}</span></div>
+    <div class="form-grid">${field("SEO title <span class='count' data-for='xSeoT'></span>", inp("xSeoT", x.seoTitle || "", "text", `placeholder="${esc(auto.title)}" maxlength="255"`), "full")}
+    ${field("Meta description <span class='count' data-for='xSeoD'></span>", area("xSeoD", x.metaDescription || "", auto.desc), "full")}
+    ${field("Focus keywords (comma separated)", inp("xSeoK", x.metaKeywords || "", "text", 'placeholder="e.g. hair bow pattern, how to sew a bow"'), "full")}</div></div>`;
+  const readSeo = () => ({ seoTitle: val("xSeoT"), metaDescription: val("xSeoD"), metaKeywords: val("xSeoK") });
+  function bindSeoPreview(auto) {
+    const upd = () => { $("#serpT").textContent = val("xSeoT") || auto.title; $("#serpD").textContent = val("xSeoD") || auto.desc;
+      $$(".count").forEach((c) => { const v = val(c.dataset.for).length, max = c.dataset.for === "xSeoT" ? 60 : 160; c.textContent = `${v}/${max}`; c.style.color = v > max ? "var(--accent)" : ""; }); };
+    ["xSeoT", "xSeoD"].forEach((id) => $("#" + id) && $("#" + id).addEventListener("input", upd)); upd();
+  }
   let pushT;
   /* With the PHP backend, push content changes to MySQL */
   function pushContent() {
@@ -161,7 +173,7 @@
     }, after() {
       const draw = () => { const q = val("tq").toLowerCase();
         $("#tb").innerHTML = DB.products.filter((p) => !q || p.name.toLowerCase().includes(q)).map((p) => `<tr><td><div class="cell-main"><div class="thumb">${art(p)}</div><div><b>${esc(p.name)}</b><small>/${p.slug}</small></div></div></td><td>${cat(p.category).name}</td><td>${p.level}</td><td><b>${money(p.price)}</b></td><td>${p.sales || 0}</td><td>${status(p.active === false ? "Hidden" : "Active")}</td>
-          <td><div class="row-actions"><a href="../product.html?slug=${p.slug}" target="_blank" title="View"><i class="fa-regular fa-eye"></i></a><button data-edit="${p.slug}" title="Edit"><i class="fa-regular fa-pen-to-square"></i></button><button class="del" data-del="${p.slug}" title="Delete"><i class="fa-regular fa-trash-can"></i></button></div></td></tr>`).join("");
+          <td><div class="row-actions"><a href="../shop/${p.slug}" target="_blank" title="View"><i class="fa-regular fa-eye"></i></a><button data-edit="${p.slug}" title="Edit"><i class="fa-regular fa-pen-to-square"></i></button><button class="del" data-del="${p.slug}" title="Delete"><i class="fa-regular fa-trash-can"></i></button></div></td></tr>`).join("");
         $$("[data-edit]").forEach((b) => b.addEventListener("click", () => editProduct(DB.products.find((p) => p.slug === b.dataset.edit), draw)));
         $$("[data-del]").forEach((b) => b.addEventListener("click", () => confirmBox("Delete this pattern from the shop?", () => { DB.products = DB.products.filter((p) => p.slug !== b.dataset.del); Store.set("products", DB.products); save("Pattern deleted"); draw(); })));
       };
@@ -173,7 +185,7 @@
     }, after() {
       const draw = () => { const q = val("tq").toLowerCase(), c = val("tCat");
         $("#tb").innerHTML = DB.tutorials.filter((t) => (!q || t.title.toLowerCase().includes(q)) && (!c || t.category === c)).map((t) => `<tr><td><div class="cell-main"><div class="thumb">${art(t)}</div><div><b>${esc(t.title)}</b><small>${t.featured ? "★ Featured on home" : "/" + t.slug}</small></div></div></td><td>${cat(t.category).name}</td><td>${t.level}</td><td>${fmtTime(t.time)}</td><td>${(t.views || 0).toLocaleString()}</td><td>${status(t.status === "full" ? "Full" : "Preview")}</td>
-          <td><div class="row-actions"><a href="../tutorial.html?slug=${t.slug}" target="_blank" title="View"><i class="fa-regular fa-eye"></i></a><button data-edit="${t.slug}" title="Edit"><i class="fa-regular fa-pen-to-square"></i></button><button class="del" data-del="${t.slug}" title="Delete"><i class="fa-regular fa-trash-can"></i></button></div></td></tr>`).join("");
+          <td><div class="row-actions"><a href="../tutorials/${t.slug}" target="_blank" title="View"><i class="fa-regular fa-eye"></i></a><button data-edit="${t.slug}" title="Edit"><i class="fa-regular fa-pen-to-square"></i></button><button class="del" data-del="${t.slug}" title="Delete"><i class="fa-regular fa-trash-can"></i></button></div></td></tr>`).join("");
         $$("[data-edit]").forEach((b) => b.addEventListener("click", () => editTutorial(DB.tutorials.find((t) => t.slug === b.dataset.edit), draw)));
         $$("[data-del]").forEach((b) => b.addEventListener("click", () => confirmBox("Delete this tutorial?", () => { DB.tutorials = DB.tutorials.filter((t) => t.slug !== b.dataset.del); Store.set("tutorials", DB.tutorials); save("Tutorial deleted"); draw(); })));
       };
@@ -191,22 +203,23 @@
     } },
 
     categories: { title: "Categories", sub: () => DB.categories.length + " categories", render() {
-      return `<div class="panel"><div class="table-wrap"><table class="t"><thead><tr><th>Category</th><th>Description</th><th>Tutorials</th><th>Patterns</th><th></th></tr></thead><tbody>${DB.categories.map((c, i) => `<tr><td><div class="cell-main"><span class="kpi__icon" style="background:var(--grad);width:42px;height:42px"><i class="fa-solid ${c.icon}"></i></span><b>${esc(c.name)}</b></div></td><td class="muted">${esc(c.blurb)}</td><td>${DB.tutorials.filter((t) => t.category === c.slug).length}</td><td>${DB.products.filter((p) => p.category === c.slug).length}</td><td><div class="row-actions"><a href="../category.html?c=${c.slug}" target="_blank"><i class="fa-regular fa-eye"></i></a><button data-edit="${i}"><i class="fa-regular fa-pen-to-square"></i></button></div></td></tr>`).join("")}</tbody></table></div></div>`;
+      return `<div class="panel"><div class="table-wrap"><table class="t"><thead><tr><th>Category</th><th>Description</th><th>Tutorials</th><th>Patterns</th><th></th></tr></thead><tbody>${DB.categories.map((c, i) => `<tr><td><div class="cell-main"><span class="kpi__icon" style="background:var(--grad);width:42px;height:42px"><i class="fa-solid ${c.icon}"></i></span><b>${esc(c.name)}</b></div></td><td class="muted">${esc(c.blurb)}</td><td>${DB.tutorials.filter((t) => t.category === c.slug).length}</td><td>${DB.products.filter((p) => p.category === c.slug).length}</td><td><div class="row-actions"><a href="../category/${c.slug}" target="_blank"><i class="fa-regular fa-eye"></i></a><button data-edit="${i}"><i class="fa-regular fa-pen-to-square"></i></button></div></td></tr>`).join("")}</tbody></table></div></div>`;
     }, after() {
       $$("[data-edit]").forEach((b) => b.addEventListener("click", () => { const c = DB.categories[+b.dataset.edit];
-        openModal("Edit category", `<div class="form-grid">${field("Name", inp("cName", c.name))}${field("Short label", inp("cShort", c.short))}${field("Icon (Font Awesome class)", inp("cIcon", c.icon) + `<span class="hint">e.g. fa-ribbon, fa-scissors</span>`)}${field("Colour tone", sel("cTone", ["rose", "violet", "gold", "mint", "sky", "ink", "coral"], c.tone))}${field("Description", area("cBlurb", c.blurb), "full")}</div>`, `<button class="btn btn--ghost" data-close>Cancel</button><button class="btn btn--primary" id="sv">Save</button>`);
-        $("#sv").onclick = () => { Object.assign(c, { name: val("cName"), short: val("cShort"), icon: val("cIcon"), tone: val("cTone"), blurb: val("cBlurb") }); save("Category saved"); closeModal(); route(); };
+        openModal("Edit category", `<div class="form-grid">${field("Name", inp("cName", c.name))}${field("Short label", inp("cShort", c.short))}${field("Icon (Font Awesome class)", inp("cIcon", c.icon) + `<span class="hint">e.g. fa-ribbon, fa-scissors</span>`)}${field("Colour tone", sel("cTone", ["rose", "violet", "gold", "mint", "sky", "ink", "coral"], c.tone))}${field("Description", area("cBlurb", c.blurb), "full")}${seoBlock(c, { url: "/category/" + c.slug, title: c.name + " Sewing Tutorials & PDF Patterns | " + S().siteName, desc: c.blurb })}</div>`, `<button class="btn btn--ghost" data-close>Cancel</button><button class="btn btn--primary" id="sv">Save</button>`);
+        bindSeoPreview({ title: c.name + " Sewing Tutorials & PDF Patterns | " + S().siteName, desc: c.blurb });
+        $("#sv").onclick = () => { Object.assign(c, { name: val("cName"), short: val("cShort"), icon: val("cIcon"), tone: val("cTone"), blurb: val("cBlurb"), ...readSeo() }); save("Category saved"); closeModal(); route(); };
       }));
     } },
 
     slides: { title: "Hero slider", sub: () => (DB.slides || []).length + " slides on the home page", render() {
-      return `<div class="toolbar"><button class="btn btn--primary btn--sm" id="add"><i class="fa-solid fa-plus"></i> Add slide</button><a class="btn btn--ghost btn--sm" href="../index.html" target="_blank"><i class="fa-regular fa-eye"></i> Preview home</a></div>
+      return `<div class="toolbar"><button class="btn btn--primary btn--sm" id="add"><i class="fa-solid fa-plus"></i> Add slide</button><a class="btn btn--ghost btn--sm" href="../" target="_blank"><i class="fa-regular fa-eye"></i> Preview home</a></div>
         <div class="panel"><div class="table-wrap"><table class="t"><thead><tr><th>Slide</th><th>Button</th><th>Order</th><th></th></tr></thead><tbody>${(DB.slides || []).map((sl, i) => `<tr><td><div class="cell-main"><div class="thumb" style="width:96px;height:56px;background:url('${esc(sl.image)}') center/cover, var(--grad)"></div><div><b>${sl.title.replace(/<[^>]+>/g, "")}</b><small>${esc(sl.eyebrow)}</small></div></div></td><td>${esc(sl.cta[0])}</td><td>
           <div class="row-actions" style="justify-content:flex-start"><button data-up="${i}" title="Move up"><i class="fa-solid fa-arrow-up"></i></button><button data-down="${i}" title="Move down"><i class="fa-solid fa-arrow-down"></i></button></div></td>
           <td><div class="row-actions"><button data-edit="${i}"><i class="fa-regular fa-pen-to-square"></i></button><button class="del" data-del="${i}"><i class="fa-regular fa-trash-can"></i></button></div></td></tr>`).join("")}</tbody></table></div></div>`;
     }, after() {
       const L = (DB.slides = DB.slides || []);
-      const edit = (i) => { const isNew = i < 0; const sl = isNew ? { image: "", eyebrow: "", title: "", text: "", cta: ["Start Learning", "tutorials.html"], cta2: ["Browse Patterns", "shop.html"] } : L[i];
+      const edit = (i) => { const isNew = i < 0; const sl = isNew ? { image: "", eyebrow: "", title: "", text: "", cta: ["Start Learning", "tutorials"], cta2: ["Browse Patterns", "shop"] } : L[i];
         openModal(isNew ? "Add slide" : "Edit slide", `<div class="form-grid">${field("Background image URL", inp("sImg", sl.image, "url", 'placeholder="https://…"') + `<span class="hint">Use a wide photo (1920px). Free photos: pexels.com / unsplash.com</span>`, "full")}${field("Small label", inp("sEye", sl.eyebrow), "full")}${field("Heading — wrap a word in &lt;em&gt;…&lt;/em&gt; to highlight it", inp("sTitle", sl.title), "full")}${field("Text", area("sText", sl.text), "full")}${field("Button text", inp("sC1", sl.cta[0]))}${field("Button link", inp("sC1u", sl.cta[1]))}${field("Second button text", inp("sC2", sl.cta2 ? sl.cta2[0] : ""))}${field("Second button link", inp("sC2u", sl.cta2 ? sl.cta2[1] : ""))}</div>`,
           `<button class="btn btn--ghost" data-close>Cancel</button><button class="btn btn--primary" id="sv">Save slide</button>`);
         $("#sv").onclick = () => { if (!val("sImg") || !val("sTitle")) return toast("Image and heading are required", "err");
@@ -218,6 +231,38 @@
       const mv = (i, d) => { const j = i + d; if (j < 0 || j >= L.length) return; [L[i], L[j]] = [L[j], L[i]]; save("Order updated"); route(); };
       $$("[data-up]").forEach((b) => (b.onclick = () => mv(+b.dataset.up, -1)));
       $$("[data-down]").forEach((b) => (b.onclick = () => mv(+b.dataset.down, 1)));
+    } },
+
+    seo: { title: "SEO", sub: () => "Search engine titles, descriptions, keywords & tracking", render() {
+      const s = S(), P = DB.pageSeo || [];
+      const score = (x) => { let n = 0; if (x.seoTitle && x.seoTitle.length <= 60) n++; if (x.metaDescription && x.metaDescription.length >= 70 && x.metaDescription.length <= 160) n++; if (x.metaKeywords) n++; return n; };
+      const missingTut = DB.tutorials.filter((t) => !t.image).length, missingProd = DB.products.filter((p) => !p.image).length;
+      return `<div class="kpis">
+          <div class="kpi"><div class="kpi__top"><span class="l">Pages with full SEO</span><span class="kpi__icon" style="background:linear-gradient(135deg,#22b3a6,#4fcfc1)"><i class="fa-solid fa-check"></i></span></div><b>${P.filter((x) => score(x) === 3).length}/${P.length}</b><span class="muted" style="font-size:13px">title ≤60 · description 70–160 · keywords</span></div>
+          <div class="kpi"><div class="kpi__top"><span class="l">Sitemap URLs</span><span class="kpi__icon" style="background:var(--grad)"><i class="fa-solid fa-sitemap"></i></span></div><b>${8 + DB.tutorials.length + DB.products.filter((p) => p.active !== false).length + DB.categories.length + DB.policies.length}</b><a class="link-arrow" href="../sitemap.xml" target="_blank">Open sitemap.xml <i class="fa-solid fa-arrow-up-right-from-square"></i></a></div>
+          <div class="kpi"><div class="kpi__top"><span class="l">Items without image</span><span class="kpi__icon" style="background:linear-gradient(135deg,#d99a2b,#f2c46b)"><i class="fa-solid fa-image"></i></span></div><b>${missingTut + missingProd}</b><span class="muted" style="font-size:13px">images help Google Images & social shares</span></div>
+          <div class="kpi"><div class="kpi__top"><span class="l">Google Search Console</span><span class="kpi__icon" style="background:linear-gradient(135deg,#3577d6,#74b4f2)"><i class="fa-brands fa-google"></i></span></div><b style="font-size:22px">${s.googleVerification ? "Verified tag set" : "Not set"}</b><a class="link-arrow" href="https://search.google.com/search-console" target="_blank" rel="noopener">Open console <i class="fa-solid fa-arrow-up-right-from-square"></i></a></div>
+        </div>
+        <div class="panels"><div class="panel"><div class="panel__head"><h3><i class="fa-solid fa-file-lines"></i> Page SEO</h3><span class="muted" style="font-size:14px">Tutorials, patterns & categories have their own SEO fields in their editors</span></div>
+          <div class="table-wrap"><table class="t"><thead><tr><th>Page</th><th>SEO title</th><th>Description</th><th>Score</th><th></th></tr></thead><tbody>${P.map((x, i) => `<tr><td><b>${esc(x.label)}</b><br><small class="muted">/${x.key === "home" ? "" : esc(x.key)}</small></td><td style="max-width:280px">${esc(x.seoTitle || "— automatic —")}</td><td style="max-width:320px" class="muted">${esc((x.metaDescription || "— automatic —").slice(0, 90))}${(x.metaDescription || "").length > 90 ? "…" : ""}</td><td>${["🔴", "🟠", "🟡", "🟢"][score(x)]} ${score(x)}/3</td><td><div class="row-actions"><button data-edit="${i}" title="Edit SEO"><i class="fa-regular fa-pen-to-square"></i></button></div></td></tr>`).join("")}</tbody></table></div></div>
+        <div class="panel"><div class="panel__head"><h3><i class="fa-solid fa-globe"></i> Global SEO & tracking</h3></div><div class="form-grid">
+          ${field("Site URL (canonical)", inp("gUrl", s.siteUrl || "", "url", 'placeholder="https://www.yourdomain.com/ (blank = automatic)"'), "full")}
+          ${field("Default keywords", area("gKw", s.keywords || ""), "full")}
+          ${field("Default share image (OG image URL)", inp("gOg", s.ogImage || "", "url"), "full")}
+          ${field("Google verification code", inp("gG", s.googleVerification || "", "text", 'placeholder="content value of google-site-verification"'), "full")}
+          ${field("Bing verification code", inp("gB", s.bingVerification || ""), "full")}
+          ${field("Google Analytics ID", inp("gGa", s.gaId || "", "text", 'placeholder="G-XXXXXXXXXX"'))}${field("X / Twitter handle", inp("gTw", s.twitterHandle || "", "text", 'placeholder="@patternsewer"'))}
+          ${field("Instagram URL", inp("gIn", s.instagram || ""))}${field("Pinterest URL", inp("gPi", s.pinterest || ""))}
+          ${field("YouTube URL", inp("gYt", s.youtube || ""))}${field("TikTok URL", inp("gTk", s.tiktok || ""))}
+        </div><button class="btn btn--primary" id="saveG" style="margin-top:18px"><i class="fa-solid fa-floppy-disk"></i> Save global SEO</button></div></div>`;
+    }, after() {
+      $("#saveG").onclick = () => { Object.assign(S(), { siteUrl: val("gUrl"), keywords: val("gKw"), ogImage: val("gOg"), googleVerification: val("gG"), bingVerification: val("gB"), gaId: val("gGa"), twitterHandle: val("gTw"), instagram: val("gIn"), pinterest: val("gPi"), youtube: val("gYt"), tiktok: val("gTk") }); save("Global SEO saved"); };
+      $$("[data-edit]").forEach((b) => (b.onclick = () => { const x = DB.pageSeo[+b.dataset.edit];
+        openModal("SEO — " + esc(x.label), `<div class="form-grid">${seoBlock(x, { url: "/" + (x.key === "home" ? "" : x.key), title: x.label + " | " + S().siteName, desc: S().tagline })}${field("Share image URL (optional)", inp("xOg", x.ogImage || "", "url"), "full")}</div>`,
+          `<button class="btn btn--ghost" data-close>Cancel</button><button class="btn btn--primary" id="sv">Save SEO</button>`);
+        bindSeoPreview({ title: x.label + " | " + S().siteName, desc: S().tagline });
+        $("#sv").onclick = () => { Object.assign(x, readSeo(), { ogImage: val("xOg") }); save("Page SEO saved"); closeModal(); route(); };
+      }));
     } },
 
     subscribers: { title: "Subscribers", sub: () => DB.subscribers.length + " newsletter subscribers", render() {
@@ -280,10 +325,12 @@
       ${field("Image URL (optional)", inp("pImg", p.image || "", "url", 'placeholder="https://…"') + `<span class="hint">Leave empty to use the illustrated cover.</span>`, "full")}
       ${field("Display order", inp("pFeat", p.featured || 1, "number", 'min="1"'))}
       <div><label>Visibility</label><label class="switch"><input type="checkbox" id="pActive" ${p.active !== false ? "checked" : ""}><span></span> Show in shop</label></div>
+      ${seoBlock(p, { url: "/shop/" + (p.slug || "new-pattern"), title: (p.name || "Pattern name") + " — PDF Sewing Pattern (" + p.level + ") | " + S().siteName, desc: ((p.tagline || "") + " " + (p.description || "")).trim().slice(0, 158) })}
     </div>`, `<button class="btn btn--ghost" data-close>Cancel</button><button class="btn btn--primary" id="sv"><i class="fa-solid fa-floppy-disk"></i> Save pattern</button>`);
+    bindSeoPreview({ title: (p.name || "Pattern name") + " — PDF Sewing Pattern | " + S().siteName, desc: ((p.tagline || "") + " " + (p.description || "")).trim().slice(0, 158) });
     $("#sv").onclick = () => {
       if (!val("pName")) return toast("Please add a name", "err");
-      const data = { name: val("pName"), category: val("pCat"), level: val("pLevel"), price: +val("pPrice") || 0, pages: +val("pPages") || 1, tagline: val("pTag"), description: val("pDesc"), included: val("pInc").split("\n").map((x) => x.trim()).filter(Boolean), image: val("pImg"), featured: +val("pFeat") || 99, active: $("#pActive").checked };
+      const data = { name: val("pName"), category: val("pCat"), level: val("pLevel"), price: +val("pPrice") || 0, pages: +val("pPages") || 1, tagline: val("pTag"), description: val("pDesc"), included: val("pInc").split("\n").map((x) => x.trim()).filter(Boolean), image: val("pImg"), featured: +val("pFeat") || 99, active: $("#pActive").checked, ...readSeo() };
       if (isNew) { let s = slugify(data.name), n = 2; while (DB.products.some((x) => x.slug === s)) s = slugify(data.name) + "-" + n++; DB.products.push(Object.assign(p, data, { slug: s })); } else Object.assign(p, data);
       save(isNew ? "Pattern added" : "Pattern saved"); closeModal(); done();
     };
@@ -303,12 +350,14 @@
       ${field("Tips — one per line", area("tTips", t.tips.join("\n")), "full")}
       ${field("FAQ — one per line: <code>Question | Answer</code>", area("tFaq", t.faq.map((f) => f.q + " | " + f.a).join("\n")), "full")}
       ${field("Image URL (optional)", inp("tImg", t.image || "", "url", 'placeholder="https://…"'), "full")}
+      ${seoBlock(t, { url: "/tutorials/" + (t.slug || "new-tutorial"), title: (t.title || "Tutorial title") + " (Beginner Sewing Tutorial) | " + S().siteName, desc: (t.excerpt || "Short excerpt of the tutorial") })}
     </div>`, `<button class="btn btn--ghost" data-close>Cancel</button><button class="btn btn--primary" id="sv"><i class="fa-solid fa-floppy-disk"></i> Save tutorial</button>`);
+    bindSeoPreview({ title: (t.title || "Tutorial title") + " | " + S().siteName, desc: t.excerpt || "Short excerpt of the tutorial" });
     const pairs = (id, a, b) => val(id).split("\n").map((l) => l.split("|")).filter((x) => x[0].trim()).map((x) => ({ [a]: x[0].trim(), [b]: (x.slice(1).join("|") || "").trim() }));
     $("#sv").onclick = () => {
       if (!val("tTitle")) return toast("Please add a title", "err");
       const data = { title: val("tTitle"), category: val("tCatE"), level: val("tLevel"), time: +val("tTime") || 30, read: +val("tRead") || 5, cost: val("tCost"), size: val("tSize"), status: val("tStat"), featured: $("#tFeat").checked, excerpt: val("tEx"), intro: val("tIntro"),
-        materials: pairs("tMat", "name", "shop").map((m) => ({ name: m.name, shop: m.shop || "Amazon" })), steps: pairs("tSteps", "t", "d"), tips: val("tTips").split("\n").map((x) => x.trim()).filter(Boolean), faq: pairs("tFaq", "q", "a"), image: val("tImg") };
+        materials: pairs("tMat", "name", "shop").map((m) => ({ name: m.name, shop: m.shop || "Amazon" })), steps: pairs("tSteps", "t", "d"), tips: val("tTips").split("\n").map((x) => x.trim()).filter(Boolean), faq: pairs("tFaq", "q", "a"), image: val("tImg"), ...readSeo() };
       if (isNew) { let s = slugify(data.title), n = 2; while (DB.tutorials.some((x) => x.slug === s)) s = slugify(data.title) + "-" + n++; DB.tutorials.unshift(Object.assign(t, data, { slug: s })); } else Object.assign(t, data);
       save(isNew ? "Tutorial published" : "Tutorial saved"); closeModal(); done();
     };

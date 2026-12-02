@@ -20,7 +20,7 @@
 <!-- Login -->
 <section class="login" id="login" hidden>
   <div class="login__art">
-    <a href="../index.html" class="logo"><span class="logo__mark"><i class="fa-solid fa-scissors"></i></span><span class="logo__text">Pattern<b>Sewer</b></span></a>
+    <a href="../" class="logo"><span class="logo__mark"><i class="fa-solid fa-scissors"></i></span><span class="logo__text">Pattern<b>Sewer</b></span></a>
     <div><span class="eyebrow eyebrow--light">Admin dashboard</span><h1>Run your sewing studio from one calm place.</h1><p style="opacity:.85;font-size:18px;max-width:460px">Manage patterns, tutorials, orders, subscribers and messages — every change shows on the site instantly.</p></div>
     <div class="login__stats"><div><b id="lsP">6</b>Patterns</div><div><b id="lsT">13</b>Tutorials</div><div><b id="lsO">8</b>Orders</div></div>
   </div>
@@ -32,7 +32,7 @@
       <label for="lp">Password</label><div class="field"><i class="fa-solid fa-lock"></i><input class="input" id="lp" type="password" required placeholder="••••••••"></div>
       <button class="btn btn--primary btn--block" style="margin-top:24px" type="submit">Sign in <i class="fa-solid fa-arrow-right"></i></button>
       <div class="demo-cred"><i class="fa-solid fa-circle-info"></i> Default login: <code>admin@patternsewer.com</code> / <code>admin123</code><br><small class="muted" id="modeNote">Change the password in Settings.</small></div>
-      <p style="margin-top:20px"><a href="../index.html" class="link-arrow"><i class="fa-solid fa-arrow-left"></i> Back to the site</a></p>
+      <p style="margin-top:20px"><a href="../" class="link-arrow"><i class="fa-solid fa-arrow-left"></i> Back to the site</a></p>
     </form>
   </div>
 </section>
@@ -40,7 +40,7 @@
 <!-- App -->
 <div class="app" id="app" hidden>
   <aside class="side" id="side">
-    <a href="../index.html" class="logo"><span class="logo__mark"><i class="fa-solid fa-scissors"></i></span><span class="logo__text">Pattern<b>Sewer</b></span></a>
+    <a href="../" class="logo"><span class="logo__mark"><i class="fa-solid fa-scissors"></i></span><span class="logo__text">Pattern<b>Sewer</b></span></a>
     <div class="side__label">Overview</div>
     <a href="#overview" data-view="overview"><i class="fa-solid fa-chart-pie"></i> Dashboard</a>
     <a href="#orders" data-view="orders"><i class="fa-solid fa-receipt"></i> Orders <span class="pill-n" id="nOrders" hidden></span></a>
@@ -51,13 +51,14 @@
     <a href="#free" data-view="free"><i class="fa-solid fa-gift"></i> Free patterns</a>
     <a href="#categories" data-view="categories"><i class="fa-solid fa-shapes"></i> Categories</a>
     <a href="#slides" data-view="slides"><i class="fa-solid fa-images"></i> Hero slider</a>
+    <a href="#seo" data-view="seo"><i class="fa-solid fa-magnifying-glass-chart"></i> SEO</a>
     <div class="side__label">Audience</div>
     <a href="#subscribers" data-view="subscribers"><i class="fa-solid fa-envelope-open-text"></i> Subscribers</a>
     <a href="#messages" data-view="messages"><i class="fa-solid fa-inbox"></i> Messages <span class="pill-n" id="nMsgs" hidden></span></a>
     <div class="side__label">System</div>
     <a href="#settings" data-view="settings"><i class="fa-solid fa-sliders"></i> Settings</a>
     <div class="side__foot">
-      <a href="../index.html" target="_blank"><i class="fa-solid fa-arrow-up-right-from-square"></i> View site</a>
+      <a href="../" target="_blank"><i class="fa-solid fa-arrow-up-right-from-square"></i> View site</a>
       <button class="nav-btn" id="logout"><i class="fa-solid fa-right-from-bracket"></i> Log out</button>
       <div class="side__user"><span class="author__av">M</span><div><b id="sideName">Mathilda</b><small>Administrator</small></div></div>
     </div>
@@ -70,7 +71,7 @@
       <div class="topbar__actions">
         <button class="icon-btn" data-theme-toggle aria-label="Toggle dark mode"><i class="fa-solid fa-moon"></i></button>
         <a class="icon-btn" href="#messages" aria-label="Messages"><i class="fa-regular fa-bell"></i></a>
-        <a class="btn btn--primary btn--sm hide-xs" href="../index.html" target="_blank"><i class="fa-solid fa-eye"></i> Live site</a>
+        <a class="btn btn--primary btn--sm hide-xs" href="../" target="_blank"><i class="fa-solid fa-eye"></i> Live site</a>
       </div>
     </header>
     <div class="content" id="view"></div>

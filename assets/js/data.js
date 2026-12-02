@@ -4,14 +4,23 @@
    browser (localStorage). "Reset demo data" restores it.
    ========================================================= */
 window.PS_SEED = {
-  version: 3, // bump to refresh content saved in visitors' browsers
+  version: 5, // bump to refresh content saved in visitors' browsers
   settings: {
     siteName: "PatternSewer",
     tagline: "A little creativity. A lot of heart.",
     author: "Mathilda",
     contactEmail: "contact@patternsewer.com",
     formEmail: "rehmatuk.15@gmail.com",
-    siteUrl: "https://rehmikhan2334.github.io/patternsewer/",
+    siteUrl: "",
+    ogImage: "https://pattern-sewer-stitch-studio.lovable.app/__l5e/assets-v1/12c17209-5316-4a8a-b311-8a7ca8eac079/sewing-hero.webp",
+    googleVerification: "",
+    bingVerification: "",
+    gaId: "",
+    twitterHandle: "",
+    instagram: "#",
+    pinterest: "#",
+    youtube: "#",
+    tiktok: "#",
     keywords: "sewing patterns, PDF sewing patterns, free sewing patterns, sewing tutorials for beginners, how to sew, hair bow pattern, scrunchie pattern, patchwork quilt block, tote bag pattern, kids dress pattern, bow tie pattern, quilting, DIY sewing projects, handmade gifts, printable sewing patterns",
     currency: "USD",
     announcement: "✨ New: free fabric bow cutting guide — download it today!"
@@ -29,7 +38,7 @@ window.PS_SEED = {
 
   tutorials: [
     {
-      slug: "fabric-hair-bow", image: "https://images.pexels.com/photos/2564890/pexels-photo-2564890.jpeg?auto=compress&cs=tinysrgb&w=900", title: "How to Sew a Fabric Hair Bow", category: "hair-bows", level: "Beginner",
+      slug: "fabric-hair-bow", image: "https://pattern-sewer-stitch-studio.lovable.app/__l5e/assets-v1/b9e9c7a6-4e05-4fa1-8cdd-f51ab1ccb060/sewing-project-0.webp", title: "How to Sew a Fabric Hair Bow", category: "hair-bows", level: "Beginner",
       time: 20, read: 8, cost: "$2–$5", size: "About 4 in wide", status: "full", featured: true, views: 4820,
       excerpt: "A sweet, softly gathered bow from a little fabric and a few simple stitches.",
       intro: "This bow uses very little fabric, has a softly gathered centre and needs no stiff interfacing. You can sew it on a machine or completely by hand. Choose a stable quilting cotton — slippery satin is much harder to control for a first bow.",
@@ -66,7 +75,7 @@ window.PS_SEED = {
       ]
     },
     {
-      slug: "everyday-scrunchie", image: "https://images.pexels.com/photos/7261697/pexels-photo-7261697.jpeg?auto=compress&cs=tinysrgb&w=900", title: "The Perfect Everyday Scrunchie", category: "scrunchies", level: "Beginner",
+      slug: "everyday-scrunchie", image: "https://pattern-sewer-stitch-studio.lovable.app/__l5e/assets-v1/fafbf2e9-6846-46b3-8c85-f836787d91e4/sewing-project-1.webp", title: "The Perfect Everyday Scrunchie", category: "scrunchies", level: "Beginner",
       time: 20, read: 6, cost: "$1–$3", size: "Adult size", status: "preview", featured: true, views: 3910,
       excerpt: "Turn fabric scraps into a soft, gentle hair accessory you'll wear every day.",
       intro: "A scrunchie is one of the most satisfying first projects: one seam, a little elastic and an instant result. This version is gentle on hair and perfect for using up favourite scraps.",
@@ -86,7 +95,7 @@ window.PS_SEED = {
       faq: [{ q: "Which fabric is best?", a: "Quilting cotton is easiest. Viscose and satin feel softer but need more care." }, { q: "Can I use regular elastic?", a: "Yes — covered hair elastic is simply softer and lasts longer." }]
     },
     {
-      slug: "first-patchwork-block", image: "https://images.pexels.com/photos/8266834/pexels-photo-8266834.jpeg?auto=compress&cs=tinysrgb&w=900", title: "Your First Patchwork Quilt Block", category: "patchwork", level: "Beginner",
+      slug: "first-patchwork-block", image: "https://pattern-sewer-stitch-studio.lovable.app/__l5e/assets-v1/b363e513-22cc-4d80-8c9a-dd9c457beffd/sewing-project-2.webp", title: "Your First Patchwork Quilt Block", category: "patchwork", level: "Beginner",
       time: 45, read: 9, cost: "$3–$8", size: "12½ in block", status: "preview", featured: true, views: 3120,
       excerpt: "Learn cutting, piecing and pressing with a classic nine-patch block.",
       intro: "The nine-patch is where many quilters begin. Nine squares, two rows of seams, and a lot of quiet satisfaction when the corners meet.",
@@ -106,7 +115,7 @@ window.PS_SEED = {
       faq: [{ q: "What size is the finished block?", a: "12½ in unfinished, 12 in once sewn into a quilt." }, { q: "Do I need to prewash?", a: "Prewash if mixing reds or darks with light fabrics to prevent bleeding." }]
     },
     {
-      slug: "weekend-tote", image: "https://images.pexels.com/photos/8148587/pexels-photo-8148587.jpeg?auto=compress&cs=tinysrgb&w=900", title: "Sew a Lovely Everyday Tote", category: "women", level: "Beginner",
+      slug: "weekend-tote", image: "https://pattern-sewer-stitch-studio.lovable.app/__l5e/assets-v1/7bfd292c-d48a-4f93-9fa4-674bb773534c/sewing-project-3.webp", title: "Sew a Lovely Everyday Tote", category: "women", level: "Beginner",
       time: 90, read: 10, cost: "$10–$20", size: "15 × 16 in", status: "preview", featured: true, views: 2760,
       excerpt: "A roomy cotton tote with a patch pocket and sturdy handles.",
       intro: "This tote is roomy enough for groceries or a laptop, with a handy inside pocket and handles reinforced to carry real weight.",
@@ -126,7 +135,7 @@ window.PS_SEED = {
       faq: [{ q: "Can I skip the lining?", a: "Yes, finish the seams with French seams or a zigzag instead." }, { q: "Is it machine washable?", a: "Yes, if your fabrics were prewashed." }]
     },
     {
-      slug: "little-linen-dress", image: "https://images.pexels.com/photos/8190290/pexels-photo-8190290.jpeg?auto=compress&cs=tinysrgb&w=900", image: "https://images.pexels.com/photos/6461152/pexels-photo-6461152.jpeg?auto=compress&cs=tinysrgb&w=900", title: "A Little Linen Dress", category: "kids", level: "Intermediate",
+      slug: "little-linen-dress", image: "https://pattern-sewer-stitch-studio.lovable.app/__l5e/assets-v1/a92c6458-e4b9-4841-82a0-da83a4d853a0/sewing-project-4.webp", image: "https://images.pexels.com/photos/6461152/pexels-photo-6461152.jpeg?auto=compress&cs=tinysrgb&w=900", title: "A Little Linen Dress", category: "kids", level: "Intermediate",
       time: 180, read: 12, cost: "$15–$30", size: "Ages 2–8", status: "preview", featured: true, views: 2210,
       excerpt: "A comfortable gathered dress for warm afternoons.",
       intro: "Breathable linen, a simple yoke and a gathered skirt make this a dress little ones actually want to wear. It's a lovely step up once you're comfortable with seams and hems.",
@@ -146,7 +155,7 @@ window.PS_SEED = {
       faq: [{ q: "Can I use cotton instead?", a: "Yes, lawn or double gauze both work beautifully." }, { q: "How do I size it?", a: "Measure chest and length, then pick the closest size from the chart." }]
     },
     {
-      slug: "classic-bow-tie", image: "https://images.pexels.com/photos/9899491/pexels-photo-9899491.jpeg?auto=compress&cs=tinysrgb&w=900", title: "The Classic Handmade Bow Tie", category: "men", level: "Intermediate",
+      slug: "classic-bow-tie", image: "https://pattern-sewer-stitch-studio.lovable.app/__l5e/assets-v1/8126b0c1-785d-463a-9bd0-7a9489a59228/sewing-project-5.webp", title: "The Classic Handmade Bow Tie", category: "men", level: "Intermediate",
       time: 60, read: 8, cost: "$5–$10", size: "Adjustable neck", status: "preview", featured: true, views: 1980,
       excerpt: "Fabric choice and bow tie basics for a crisp, tailored finish.",
       intro: "A self-tie bow tie is a wonderful gift. Careful cutting on the bias and a light interfacing give it a sharp, tailored look.",
@@ -166,7 +175,7 @@ window.PS_SEED = {
       faq: [{ q: "Can I make a pre-tied version?", a: "Yes — fold a simple bow and add a neck band with hardware." }, { q: "What neck size?", a: "Measure the neck and add 1 in for comfort." }]
     },
     {
-      slug: "mini-clip-bow", image: "https://images.pexels.com/photos/7998224/pexels-photo-7998224.jpeg?auto=compress&cs=tinysrgb&w=900", title: "Tiny Clip Bows from Scraps", category: "hair-bows", level: "Beginner",
+      slug: "mini-clip-bow", image: "https://pattern-sewer-stitch-studio.lovable.app/__l5e/assets-v1/b9e9c7a6-4e05-4fa1-8cdd-f51ab1ccb060/sewing-project-0.webp", title: "Tiny Clip Bows from Scraps", category: "hair-bows", level: "Beginner",
       time: 15, read: 5, cost: "Under $2", size: "About 2½ in", status: "preview", views: 1540,
       excerpt: "Pocket-size bows that turn the smallest scraps into something sweet.",
       intro: "Once you've made the full-size fabric bow, these little versions come together in minutes using the same method on a smaller rectangle.",
@@ -175,7 +184,7 @@ window.PS_SEED = {
       tips: ["Use lightweight cotton so the small bow isn't bulky."], faq: [{ q: "Safe for toddlers?", a: "Not unsupervised — small clips are a choking hazard." }]
     },
     {
-      slug: "skinny-scrunchie", image: "https://images.pexels.com/photos/15391103/pexels-photo-15391103.jpeg?auto=compress&cs=tinysrgb&w=900", title: "A Skinny Scrunchie for Everyday Ponytails", category: "scrunchies", level: "Beginner",
+      slug: "skinny-scrunchie", image: "https://pattern-sewer-stitch-studio.lovable.app/__l5e/assets-v1/fafbf2e9-6846-46b3-8c85-f836787d91e4/sewing-project-1.webp", title: "A Skinny Scrunchie for Everyday Ponytails", category: "scrunchies", level: "Beginner",
       time: 15, read: 4, cost: "Under $2", size: "Slim, adult", status: "preview", views: 1320,
       excerpt: "A slimmer scrunchie that holds a ponytail firmly without bulk.",
       intro: "Narrower than the classic, this scrunchie is great for workouts and fine hair.",
@@ -184,7 +193,7 @@ window.PS_SEED = {
       tips: ["A loop turner makes narrow tubes much easier."], faq: [{ q: "Can I use satin?", a: "Yes, but cut it slightly wider to allow for fraying." }]
     },
     {
-      slug: "half-square-triangles", image: "https://images.pexels.com/photos/7147578/pexels-photo-7147578.jpeg?auto=compress&cs=tinysrgb&w=900", title: "Half-Square Triangles Made Simple", category: "patchwork", level: "Intermediate",
+      slug: "half-square-triangles", image: "https://pattern-sewer-stitch-studio.lovable.app/__l5e/assets-v1/b363e513-22cc-4d80-8c9a-dd9c457beffd/sewing-project-2.webp", title: "Half-Square Triangles Made Simple", category: "patchwork", level: "Intermediate",
       time: 40, read: 7, cost: "$3–$6", size: "Makes 8 units", status: "preview", views: 1290,
       excerpt: "The eight-at-a-time method for sharp, accurate HST units.",
       intro: "Half-square triangles are the building block of countless quilt designs. This method makes eight at once with very little waste.",
@@ -193,7 +202,7 @@ window.PS_SEED = {
       tips: ["Starch fabric first to reduce bias stretch."], faq: [{ q: "Why trim?", a: "Trimming gives perfectly square units so blocks line up." }]
     },
     {
-      slug: "drawstring-pouch", image: "https://images.pexels.com/photos/9869067/pexels-photo-9869067.jpeg?auto=compress&cs=tinysrgb&w=900", title: "A Simple Drawstring Pouch", category: "beginners", level: "Beginner",
+      slug: "drawstring-pouch", image: "https://pattern-sewer-stitch-studio.lovable.app/__l5e/assets-v1/7bfd292c-d48a-4f93-9fa4-674bb773534c/sewing-project-3.webp", title: "A Simple Drawstring Pouch", category: "beginners", level: "Beginner",
       time: 30, read: 6, cost: "$2–$5", size: "8 × 10 in", status: "preview", views: 2050,
       excerpt: "Straight seams, a casing and a cord — the perfect first bag.",
       intro: "This pouch teaches three core skills — straight seams, a channel casing and boxed bottoms — in one quick project.",
@@ -202,7 +211,7 @@ window.PS_SEED = {
       tips: ["Two cords from opposite sides make it close evenly."], faq: [{ q: "Can kids help?", a: "Yes, with adult supervision at the machine and iron." }]
     },
     {
-      slug: "kids-bucket-hat", image: "https://images.pexels.com/photos/3738095/pexels-photo-3738095.jpeg?auto=compress&cs=tinysrgb&w=900", title: "Reversible Kids' Bucket Hat", category: "kids", level: "Intermediate",
+      slug: "kids-bucket-hat", image: "https://pattern-sewer-stitch-studio.lovable.app/__l5e/assets-v1/a92c6458-e4b9-4841-82a0-da83a4d853a0/sewing-project-4.webp", title: "Reversible Kids' Bucket Hat", category: "kids", level: "Intermediate",
       time: 120, read: 9, cost: "$8–$15", size: "Ages 1–10", status: "preview", views: 1180,
       excerpt: "Two fabrics, one hat — sunny days sorted, both sides out.",
       intro: "Curved seams and topstitching make this a good confidence-builder. Reversible means double the outfits.",
@@ -211,7 +220,7 @@ window.PS_SEED = {
       tips: ["Clip curves generously so the crown lies flat."], faq: [{ q: "How do I size it?", a: "Measure around the head just above the ears." }]
     },
     {
-      slug: "pocket-square", image: "https://images.pexels.com/photos/678492/pexels-photo-678492.jpeg?auto=compress&cs=tinysrgb&w=900", title: "A Rolled-Hem Pocket Square", category: "men", level: "Beginner",
+      slug: "pocket-square", image: "https://pattern-sewer-stitch-studio.lovable.app/__l5e/assets-v1/8126b0c1-785d-463a-9bd0-7a9489a59228/sewing-project-5.webp", title: "A Rolled-Hem Pocket Square", category: "men", level: "Beginner",
       time: 25, read: 5, cost: "$3–$6", size: "12 × 12 in", status: "preview", views: 980,
       excerpt: "A finishing touch for any jacket, with a neat narrow hem.",
       intro: "A pocket square is a great way to practise narrow hems. Silk-look or cotton lawn both look lovely.",
@@ -220,7 +229,7 @@ window.PS_SEED = {
       tips: ["Mitre the corners for a neat finish."], faq: [{ q: "Hand or machine?", a: "Either — a hand-rolled hem looks especially fine." }]
     },
     {
-      slug: "patchwork-cushion", image: "https://images.pexels.com/photos/31070325/pexels-photo-31070325.jpeg?auto=compress&cs=tinysrgb&w=900", title: "Quilted Patchwork Cushion Cover", category: "patchwork", level: "Advanced",
+      slug: "patchwork-cushion", image: "https://pattern-sewer-stitch-studio.lovable.app/__l5e/assets-v1/b363e513-22cc-4d80-8c9a-dd9c457beffd/sewing-project-2.webp", title: "Quilted Patchwork Cushion Cover", category: "patchwork", level: "Advanced",
       time: 240, read: 14, cost: "$15–$25", size: "18 × 18 in", status: "preview", views: 890,
       excerpt: "Piece, quilt and bind a cushion front with an envelope back.",
       intro: "Bring your patchwork skills together: piecing, quilting through layers and an invisible zip or envelope closure.",
@@ -231,22 +240,22 @@ window.PS_SEED = {
   ],
 
   products: [
-    { slug: "scrunchie-set", image: "https://images.pexels.com/photos/7261697/pexels-photo-7261697.jpeg?auto=compress&cs=tinysrgb&w=900", name: "Everyday Scrunchie Set", category: "scrunchies", level: "Beginner", price: 5, pages: 8, featured: 1, active: true, sales: 142,
+    { slug: "scrunchie-set", image: "https://pattern-sewer-stitch-studio.lovable.app/__l5e/assets-v1/fafbf2e9-6846-46b3-8c85-f836787d91e4/sewing-project-1.webp", name: "Everyday Scrunchie Set", category: "scrunchies", level: "Beginner", price: 5, pages: 8, featured: 1, active: true, sales: 142,
       tagline: "A thoughtful little PDF pattern.", description: "A relaxed making project built on clear measurements and careful finishing — three widths, from skinny to statement.",
       included: ["Three widths: skinny, classic and statement", "8 pages of instructions and pattern information", "PDF files formatted for A4 and US Letter", "Print-at-home test square and assembly notes", "Materials list, seam allowances and step-by-step guidance"] },
-    { slug: "bow-pattern-pack", image: "https://images.pexels.com/photos/7998238/pexels-photo-7998238.jpeg?auto=compress&cs=tinysrgb&w=900", name: "Little Bow Pattern Pack", category: "hair-bows", level: "Beginner", price: 6, pages: 10, featured: 2, active: true, sales: 118,
+    { slug: "bow-pattern-pack", image: "https://pattern-sewer-stitch-studio.lovable.app/__l5e/assets-v1/b9e9c7a6-4e05-4fa1-8cdd-f51ab1ccb060/sewing-project-0.webp", name: "Little Bow Pattern Pack", category: "hair-bows", level: "Beginner", price: 6, pages: 10, featured: 2, active: true, sales: 118,
       tagline: "Three bows, one lovely afternoon.", description: "Mini, classic and statement bows with full-size cutting guides and a clear pleating diagram.",
       included: ["Mini, classic and statement bow templates", "10 pages of illustrated instructions", "A4 and US Letter PDFs", "1 in test square", "Hardware and safety notes"] },
-    { slug: "patchwork-quilt-block", image: "https://images.pexels.com/photos/8266834/pexels-photo-8266834.jpeg?auto=compress&cs=tinysrgb&w=900", name: "Heirloom Patchwork Block", category: "patchwork", level: "Intermediate", price: 8, pages: 14, featured: 3, active: true, sales: 87,
+    { slug: "patchwork-quilt-block", image: "https://pattern-sewer-stitch-studio.lovable.app/__l5e/assets-v1/b363e513-22cc-4d80-8c9a-dd9c457beffd/sewing-project-2.webp", name: "Heirloom Patchwork Block", category: "patchwork", level: "Intermediate", price: 8, pages: 14, featured: 3, active: true, sales: 87,
       tagline: "A block to pass down.", description: "A 12 in heirloom block combining nine-patch and half-square triangles, with colouring sheet and cutting chart.",
       included: ["Cutting chart and colouring sheet", "14 pages of step-by-step guidance", "A4 and US Letter PDFs", "Pressing diagrams", "Quilt layout ideas"] },
-    { slug: "everyday-tote", image: "https://images.pexels.com/photos/9869067/pexels-photo-9869067.jpeg?auto=compress&cs=tinysrgb&w=900", name: "The Everyday Tote", category: "women", level: "Beginner", price: 9, pages: 16, featured: 4, active: true, sales: 96,
+    { slug: "everyday-tote", image: "https://pattern-sewer-stitch-studio.lovable.app/__l5e/assets-v1/7bfd292c-d48a-4f93-9fa4-674bb773534c/sewing-project-3.webp", name: "The Everyday Tote", category: "women", level: "Beginner", price: 9, pages: 16, featured: 4, active: true, sales: 96,
       tagline: "Roomy, sturdy and lined.", description: "A fully lined tote with inside pocket, boxed corners and reinforced handles — two sizes included.",
       included: ["Two sizes: everyday and market", "16 pages of instructions", "A4, US Letter and A0 copy-shop files", "Test square", "Interfacing guide"] },
-    { slug: "little-linen-dress", name: "Little Linen Dress", category: "kids", level: "Intermediate", price: 12, pages: 24, featured: 5, active: true, sales: 64,
+    { slug: "little-linen-dress", image: "https://pattern-sewer-stitch-studio.lovable.app/__l5e/assets-v1/a92c6458-e4b9-4841-82a0-da83a4d853a0/sewing-project-4.webp", name: "Little Linen Dress", category: "kids", level: "Intermediate", price: 12, pages: 24, featured: 5, active: true, sales: 64,
       tagline: "Made for warm afternoons.", description: "A gathered yoke dress in sizes 2–8 with optional pockets and two sleeve options.",
       included: ["Sizes 2–8 with layers", "24 pages of illustrated steps", "A4, US Letter and A0 files", "Size chart and finished measurements", "Pocket and sleeve options"] },
-    { slug: "classic-tie-bow-tie", image: "https://images.pexels.com/photos/3023658/pexels-photo-3023658.jpeg?auto=compress&cs=tinysrgb&w=900", name: "Classic Tie & Bow Tie", category: "men", level: "Intermediate", price: 7, pages: 12, featured: 6, active: true, sales: 53,
+    { slug: "classic-tie-bow-tie", image: "https://pattern-sewer-stitch-studio.lovable.app/__l5e/assets-v1/8126b0c1-785d-463a-9bd0-7a9489a59228/sewing-project-5.webp", name: "Classic Tie & Bow Tie", category: "men", level: "Intermediate", price: 7, pages: 12, featured: 6, active: true, sales: 53,
       tagline: "Sharp, tailored and handmade.", description: "A self-tie bow tie and a classic necktie with bias-cutting guides and interfacing templates.",
       included: ["Necktie and self-tie bow tie", "12 pages of instructions", "A4 and US Letter PDFs", "Bias cutting layouts", "Neck size guide"] }
   ],
@@ -311,10 +320,24 @@ window.PS_SEED = {
       ["Corrections", "Spotted a mistake? Tell us and we'll correct it promptly and note the update."] ] }
   ],
 
+  pageSeo: [
+    { key: "home", label: "Home", seoTitle: "Sewing Patterns & Beginner Sewing Tutorials | PatternSewer", metaDescription: "Learn to sew with simple step-by-step tutorials and printable PDF sewing patterns — hair bows, scrunchies, patchwork, tote bags, kids' dresses and bow ties. Free bow pattern included.", metaKeywords: "sewing patterns, PDF sewing patterns, free sewing patterns, sewing tutorials for beginners, how to sew, DIY sewing projects, hair bow pattern, scrunchie pattern, tote bag pattern, patchwork quilt block", ogImage: "" },
+    { key: "tutorials", label: "Tutorials", seoTitle: "Easy Sewing Tutorials for Beginners | PatternSewer", metaDescription: "Free step-by-step sewing tutorials for every kind of maker: hair bows, scrunchies, patchwork quilt blocks, tote bags, kids' dresses and bow ties.", metaKeywords: "sewing tutorials, beginner sewing projects, how to sew, easy sewing projects, step by step sewing, sewing for beginners", ogImage: "" },
+    { key: "shop", label: "Shop", seoTitle: "PDF Sewing Patterns — Instant Download | PatternSewer", metaDescription: "Digital PDF sewing patterns: hair bows, scrunchies, quilt blocks, tote bags, kids' dresses and men's accessories. A4 & US Letter, instant download.", metaKeywords: "PDF sewing patterns, buy sewing patterns, digital sewing patterns, printable sewing patterns, instant download sewing patterns", ogImage: "" },
+    { key: "free-patterns", label: "Free Patterns", seoTitle: "Free Sewing Patterns (Printable PDF) | PatternSewer", metaDescription: "Download free printable sewing patterns from PatternSewer, starting with the fabric hair bow cutting guide with a 1 inch test square.", metaKeywords: "free sewing patterns, free PDF sewing pattern, free hair bow pattern, printable sewing pattern free", ogImage: "" },
+    { key: "supplies", label: "Supplies We Love", seoTitle: "Sewing Supplies for Beginners | PatternSewer", metaDescription: "A beginner's buying guide to sewing supplies: fabrics, thread, needles, sewing machines, scissors, clips and elastic.", metaKeywords: "sewing supplies, best fabric for beginners, quilting cotton, sewing thread, sewing needles, fabric scissors, beginner sewing machine", ogImage: "" },
+    { key: "about", label: "About", seoTitle: "Meet Mathilda — About PatternSewer", metaDescription: "Meet the maker behind PatternSewer and our gentle, practical sewing philosophy: one skill at a time, press as you go, patience over speed.", metaKeywords: "about PatternSewer, sewing blog, sewing teacher, handmade sewing", ogImage: "" },
+    { key: "contact", label: "Contact", seoTitle: "Contact Mathilda | PatternSewer", metaDescription: "Questions, kind notes or pattern help — get in touch with PatternSewer.", metaKeywords: "contact PatternSewer, sewing help, sewing pattern support", ogImage: "" },
+    { key: "search", label: "Search", seoTitle: "Search | PatternSewer", metaDescription: "Search PatternSewer tutorials, PDF patterns and sewing supplies.", metaKeywords: "search sewing tutorials, find sewing patterns", ogImage: "" },
+    { key: "sitemap", label: "Site map", seoTitle: "Site Map | PatternSewer", metaDescription: "Every page on PatternSewer: tutorials, patterns, categories and policies.", metaKeywords: "", ogImage: "" },
+    { key: "cart", label: "Bag", seoTitle: "Your Bag | PatternSewer", metaDescription: "Your PatternSewer shopping bag.", metaKeywords: "", ogImage: "" },
+    { key: "checkout", label: "Checkout", seoTitle: "Checkout | PatternSewer", metaDescription: "Secure checkout for PatternSewer digital patterns.", metaKeywords: "", ogImage: "" }
+  ],
+
   slides: [
-    { image: "https://images.pexels.com/photos/5830695/pexels-photo-5830695.jpeg?auto=compress&cs=tinysrgb&w=1920", eyebrow: "A little creativity. A lot of heart.", title: "Sew Something <em>Beautiful,</em> One Stitch at a Time", text: "Simple tutorials, lovely patterns, and inspiration for turning fabric into something you love.", cta: ["Start Learning", "tutorials.html"], cta2: ["Browse Patterns", "shop.html"] },
-    { image: "https://images.pexels.com/photos/7998238/pexels-photo-7998238.jpeg?auto=compress&cs=tinysrgb&w=1920", eyebrow: "Free PDF pattern", title: "Your next lovely make starts <em>here.</em>", text: "Download the free fabric hair bow cutting guide — measured, printable and beginner-friendly.", cta: ["Get Free Pattern", "free-patterns.html"], cta2: ["Read the tutorial", "tutorial.html?slug=fabric-hair-bow"] },
-    { image: "https://images.pexels.com/photos/1212179/pexels-photo-1212179.jpeg?auto=compress&cs=tinysrgb&w=1920", eyebrow: "The pattern shop", title: "Patterns to <em>fall in love</em> with", text: "Scrunchies, bows, patchwork, totes, kids' dresses and bow ties — instant PDF downloads.", cta: ["Visit the shop", "shop.html"], cta2: ["Supplies we love", "supplies.html"] }
+    { image: "https://pattern-sewer-stitch-studio.lovable.app/__l5e/assets-v1/12c17209-5316-4a8a-b311-8a7ca8eac079/sewing-hero.webp", eyebrow: "A little creativity. A lot of heart.", title: "Sew Something <em>Beautiful,</em> One Stitch at a Time", text: "Simple tutorials, lovely patterns, and inspiration for turning fabric into something you love.", cta: ["Start Learning", "tutorials"], cta2: ["Browse Patterns", "shop"] },
+    { image: "https://pattern-sewer-stitch-studio.lovable.app/__l5e/assets-v1/b9e9c7a6-4e05-4fa1-8cdd-f51ab1ccb060/sewing-project-0.webp", eyebrow: "Free PDF pattern", title: "Your next lovely make starts <em>here.</em>", text: "Download the free fabric hair bow cutting guide — measured, printable and beginner-friendly.", cta: ["Get Free Pattern", "free-patterns"], cta2: ["Read the tutorial", "tutorials/fabric-hair-bow"] },
+    { image: "https://pattern-sewer-stitch-studio.lovable.app/__l5e/assets-v1/b363e513-22cc-4d80-8c9a-dd9c457beffd/sewing-project-2.webp", eyebrow: "The pattern shop", title: "Patterns to <em>fall in love</em> with", text: "Scrunchies, bows, patchwork, totes, kids' dresses and bow ties — instant PDF downloads.", cta: ["Visit the shop", "shop"], cta2: ["Supplies we love", "supplies"] }
   ],
 
   /* ---------- Demo dashboard data ---------- */

@@ -1,84 +1,64 @@
-# PatternSewer ✂️
+# PatternSewer ✂️ — PHP + MySQL
 
-A modern sewing tutorials and PDF pattern shop website with an admin dashboard, plus a **PHP + MySQL backend**.
-
-- **On static hosting** (GitHub Pages, Codespaces preview with `python -m http.server`), the site runs in demo mode and saves data in the browser.
-- **On PHP hosting** (Hostinger, cPanel, XAMPP), the site detects `api/index.php` automatically and saves everything to MySQL.
-
----
-
-## 🗄️ Backend setup (PHP + MySQL)
+A modern sewing tutorials and PDF pattern shop. Every page is **rendered by PHP from the MySQL database**, with server-side SEO, clean URLs and an admin dashboard.
 
 | | |
 |---|---|
-| **Database name** | `patternsewer_db` |
-| **SQL file** | `database/patternsewer.sql` (16 tables plus all demo data) |
-| **Config file** | `api/config.php` |
-| **Admin login** | `admin@patternsewer.com` (or `admin`) / `admin123` |
+| **Database** | `patternsewer_db` |
+| **SQL file** | `database/patternsewer.sql` (17 tables plus demo data) |
+| **DB settings** | `api/config.php` |
+| **Admin** | `/admin` → `admin@patternsewer.com` (or `admin`) / `admin123` |
+| **Requirements** | PHP 8.0+ (mysqli), MySQL 5.7+ / MariaDB 10.3+, Apache/LiteSpeed with mod_rewrite |
 
-### On Hostinger or cPanel
-1. In **hPanel → Databases → MySQL Databases**, create a database and a user. Hostinger adds a prefix, e.g. `u123456789_patternsewer`.
-2. Open **phpMyAdmin**, select that database, go to the **Import** tab, choose `database/patternsewer.sql` and click **Go**.
-3. Edit `api/config.php` and fill in `DB_USER`, `DB_PASS` and `DB_NAME` from step 1.
-4. Upload all the files to `public_html` (File Manager or Git).
-5. Open `https://yourdomain.com/admin`, log in, and change the password in **Settings → Admin login**.
+## 🚀 Install
 
-### On your own computer (XAMPP / WAMP / Laragon)
-1. Copy the folder to `htdocs/patternsewer`.
-2. In phpMyAdmin, click **New**, create `patternsewer_db` (collation `utf8mb4_unicode_ci`), then **Import** `database/patternsewer.sql`.
-3. The default `api/config.php` already uses `root` with an empty password.
-4. Open `http://localhost/patternsewer/`.
+### Hostinger / cPanel
+1. Create a MySQL database and user in hPanel → **Databases**.
+2. In **phpMyAdmin**, select the database → **Import** → `database/patternsewer.sql` → **Go**.
+3. Put the DB name, user and password in `api/config.php`.
+4. Upload everything to `public_html` (the `.htaccess` file must be included).
+5. Open your domain, then `/admin` → change the password in **Settings**.
 
-### From the command line
+### XAMPP / Laragon
+Copy the folder to `htdocs/patternsewer`, create `patternsewer_db` in phpMyAdmin and import the SQL file. In `.htaccess`, set `RewriteBase /patternsewer/`, then open `http://localhost/patternsewer/`.
+
+### GitHub Codespaces / built-in PHP server
 ```bash
-mysql -u root -p -e "CREATE DATABASE patternsewer_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
-mysql -u root -p patternsewer_db < database/patternsewer.sql
-php -S localhost:8000      # PHP built-in server for testing
+sudo apt-get update && sudo apt-get install -y mariadb-server
+sudo service mariadb start
+sudo mysql -e "CREATE DATABASE IF NOT EXISTS patternsewer_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci; ALTER USER 'root'@'localhost' IDENTIFIED VIA mysql_native_password USING PASSWORD('');"
+sudo mysql patternsewer_db < database/patternsewer.sql
+php -S 0.0.0.0:8000 router.php
 ```
 
-### Tables
-`settings`, `admins`, `categories`, `tutorials`, `products`, `free_patterns`, `supply_groups`, `supply_items`, `policies`, `slides`, `customers`, `orders`, `order_items`, `subscribers`, `messages`, `revenue_monthly`
-
-### API (`api/index.php?action=…`)
-| Public | Admin (session login) |
-|---|---|
-| `bootstrap` – all site content | `login`, `logout`, `me` |
-| `subscribe` – newsletter | `save_content` – tutorials, patterns, categories, slides, settings… |
-| `contact` – contact form | `order_status`, `order_delete` |
-| `order` – checkout (prices are checked on the server) | `message_read`, `message_delete`, `subscriber_delete` |
-| `view`, `download` – counters | `admin_update` – change admin email/password |
-
-The API uses MySQLi with prepared statements and stores passwords with `password_hash`. Private data (orders, customers, subscribers, messages) is only returned to a logged-in admin. With the backend running, contact messages, new subscribers and orders are emailed to the "Send form submissions to" address using PHP `mail()`.
-
----
-
-## 📄 Pages
-Home (hero slider), Tutorials (13), Tutorial detail, Free Patterns (real PDF), Shop, Product, Bag and checkout, Supplies, About, Contact, 7 Categories, 8 Policies, Search, Site map, 404, **Dashboard** (`/admin` or `/dashboard/`).
-
-## 🔎 SEO
-- Keyword-rich titles, meta descriptions and meta keywords on every page
-- Canonical, Open Graph and Twitter Card tags
-- JSON-LD structured data: `WebSite` + `SearchAction`, `Organization`, `HowTo` + `FAQPage` (tutorials), `Product` + `Offer` (patterns), `BreadcrumbList`
-- `sitemap.xml` (42 URLs) and `robots.txt`
-
-Submit `sitemap.xml` in Google Search Console. If you move to your own domain, change `siteUrl` in Dashboard → Settings and the URLs in `sitemap.xml` / `robots.txt`.
-
-## 🖼️ Images
-Demo photos are free [Pexels](https://www.pexels.com) photos loaded from their CDN. If a photo can't load, the illustrated cover shows instead. To replace an image, paste a new image URL in the dashboard (patterns, tutorials, hero slider).
-
-## Dashboard
-Overview charts, orders, customers, shop patterns, tutorials, free patterns, categories, **hero slider**, subscribers, messages, settings, backup/import.
-
-## Deploy on GitHub Pages (demo mode)
-Repo → **Settings → Pages** → Branch `main`, folder `/ (root)`. GitHub Pages can't run PHP, so it stays in demo mode. Use Hostinger for the database version.
-
-## Structure
+### Optional: host the images yourself
+```bash
+bash tools/download-images.sh
 ```
-api/            PHP backend (config.php, db.php, index.php)
-database/       patternsewer.sql
-assets/css      theme
-assets/js       data.js (seed) · app.js (store, API, SEO, layout) · pages.js
-assets/pdf      free pattern PDFs
-dashboard/      admin dashboard
-admin/          shortcut → dashboard
+This saves every image into `assets/img/remote/`, and the site then uses those copies automatically.
+
+## 🔗 Clean URLs
+`/` · `/tutorials` · `/tutorials/fabric-hair-bow` · `/shop` · `/shop/scrunchie-set` · `/category/hair-bows` · `/free-patterns` · `/supplies` · `/about` · `/contact` · `/search?q=` · `/sitemap` · `/privacy-policy` (and the other 7 policies) · `/cart` · `/checkout` · `/sitemap.xml` · `/robots.txt` · `/admin`
+Old `.html` links redirect with a 301.
+
+## 🔎 SEO (server-side)
+- Unique `<title>`, meta description and keywords on every page, generated from the database
+- **Editable in the dashboard:** every tutorial, pattern and category has SEO title, description and keyword fields, with a live Google preview and character counter. The **SEO** page covers static pages and global settings: site URL, default keywords, share image, Google/Bing verification, Google Analytics and social links.
+- Canonical URLs, Open Graph, Twitter Cards, `rel=prev/next` on paginated lists, `noindex` on cart/checkout/filtered/search pages
+- JSON-LD: Organization, WebSite + SearchAction, HowTo + Article + FAQPage (tutorials), Product + Offer (patterns), CollectionPage, ItemList, BreadcrumbList, AboutPage, ContactPage
+- Dynamic `sitemap.xml` with image entries, plus a dynamic `robots.txt`
+- Filters, pagination and forms work without JavaScript, so crawlers see all content
+
+## 🗂 Structure
+```
+index.php            front controller (routes every page)
+router.php           router for `php -S` (Codespaces/local)
+.htaccess            clean URLs + security/caching headers
+app/                 bootstrap, data layer, SEO, layout, partials
+app/pages/           one PHP template per page
+api/                 JSON API for dashboard, checkout, live search (config.php = DB login)
+dashboard/           admin dashboard (index.php)
+database/            patternsewer.sql
+assets/              css, js (site.js = front-end, app.js + data.js = dashboard), pdf, img
+tools/               download-images.sh
 ```

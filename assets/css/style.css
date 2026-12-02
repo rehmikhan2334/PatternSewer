@@ -676,3 +676,21 @@ html, body { overflow-x: clip; }
 [data-theme="dark"] .price { color: var(--text); }
 .cat-tile i { background: linear-gradient(135deg, #efeafc, #fbeff1); }
 .btn--primary { box-shadow: 0 12px 26px -12px rgba(74,47,189,.7); }
+
+/* ---------- PHP version helpers ---------- */
+.pager a, .pager .pager__off { width: 46px; height: 46px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--surface); font-weight: 700; color: var(--text); display: grid; place-items: center; transition: all .25s; }
+.pager a:hover { border-color: var(--primary); color: var(--primary); }
+.pager a.active { background: var(--grad); color: #fff; border-color: transparent; }
+.pager .pager__off { opacity: .4; }
+.pager .pager__label { color: var(--muted); font-size: 14px; margin: 0 10px; width: auto; border: 0; background: none; }
+.supply-icons a { background: var(--surface); border-radius: 18px; padding: 22px 12px; text-align: center; box-shadow: var(--shadow); transition: transform .4s var(--ease); }
+.supply-icons a:hover { transform: translateY(-6px) rotate(-2deg); }
+.supply-icons a i { font-size: 26px; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; margin-bottom: 8px; display: block; }
+.supply-icons a span { font-size: 13px; font-weight: 700; display: block; }
+.h3 { font-size: clamp(19px, 2vw, 22px); } .h4 { font-size: 17px; font-family: var(--body); }
+.pattern-dl .h4 { color: #fff; }
+.hp { position: absolute !important; left: -9999px !important; width: 1px; height: 1px; overflow: hidden; }
+.art--zoom .art__photo { transform: scale(1.6); transform-origin: 40% 40%; }
+.filters .btn { align-self: stretch; }
+a.pill:hover { border-color: var(--primary); color: var(--primary); }
+.flash[hidden] { display: none !important; }
