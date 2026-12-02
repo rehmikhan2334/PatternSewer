@@ -13,7 +13,9 @@ try {
     error_log('PatternSewer: ' . $e->getMessage());
     echo '<!DOCTYPE html><meta charset="utf-8"><title>Setup needed</title><body style="font-family:system-ui;max-width:640px;margin:80px auto;padding:0 20px;line-height:1.6">'
        . '<h1>PatternSewer needs its database</h1><p>Couldn\'t connect to MySQL. Please:</p><ol><li>Create the database <b>patternsewer_db</b> and import <code>database/patternsewer.sql</code>.</li>'
-       . '<li>Put your database user and password in <code>api/config.php</code>.</li></ol></body>';
+       . '<li>Put your database user and password in <code>api/config.php</code>.</li></ol>'
+       . (preg_match('/localhost|127\.0\.0\.1|github\.dev|gitpod/', $_SERVER['HTTP_HOST'] ?? '') ? '<p style="background:#fff3f3;border:1px solid #f5c2c2;padding:12px 16px;border-radius:10px"><b>Error:</b> ' . htmlspecialchars($e->getMessage()) . '</p><p>In Codespaces run: <code>bash .devcontainer/start.sh</code></p>' : '')
+       . '</body>';
     exit;
 }
 require __DIR__ . '/app/layout.php';
