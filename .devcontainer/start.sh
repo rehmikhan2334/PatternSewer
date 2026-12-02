@@ -60,4 +60,5 @@ if [ -n "$CODESPACE_NAME" ]; then
   URL="https://$CODESPACE_NAME-$PORT.${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN:-app.github.dev}"
 else URL="http://localhost:$PORT"; fi
 printf "\n\033[1;32m  Website:  %s/\n  Admin:    %s/admin   (admin / admin123)\033[0m\n  Stop with Ctrl+C\n\n" "$URL" "$URL"
+export PHP_CLI_SERVER_WORKERS=4
 exec "$PHP" -S 0.0.0.0:"$PORT" router.php
