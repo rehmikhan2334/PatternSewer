@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checkout | PatternSewer</title>
+<meta name="description" content="Secure checkout for PatternSewer digital patterns.">
+<meta name="theme-color" content="#5b3fd9">
+<meta property="og:title" content="Checkout | PatternSewer">
+<meta property="og:description" content="Secure checkout for PatternSewer digital patterns.">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet" href="assets/css/style.css">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('ps_theme')||'light'}catch(e){}</script>
+</head>
+<body data-page="checkout">
+<div id="site-header"></div>
+<main id="main">
+
+<section class="page-hero"><div class="container"><nav class="crumbs" aria-label="Breadcrumb"><a href="index.html"><i class="fa-solid fa-house"></i> Home</a><i class="fa-solid fa-chevron-right"></i><a href="cart.html">Your bag</a><i class="fa-solid fa-chevron-right"></i><span aria-current="page">Checkout</span></nav><span class="eyebrow"><i class="fa-solid fa-lock"></i> Secure checkout</span><h1>Checkout</h1></div></section>
+<section class="section"><div class="container" id="coWrap">
+  <div class="cart">
+    <form class="form-card" id="coForm">
+      <h3>Your details</h3>
+      <div class="form-grid">
+        <div><label for="kn">Full name</label><input class="input" id="kn" name="name" required></div>
+        <div><label for="ke">Email for your files</label><input class="input" id="ke" name="email" type="email" required></div>
+        <div class="full"><label for="kc">Country</label><select class="select input" id="kc" name="country" required><option value="">Select…</option><option>Pakistan</option><option>United States</option><option>United Kingdom</option><option>Canada</option><option>Australia</option><option>UAE</option><option>Saudi Arabia</option><option>India</option><option>Germany</option><option>France</option><option>Other</option></select></div>
+        <div class="full"><div class="note note--info" style="margin:0"><i class="fa-solid fa-circle-info"></i><div><b>Demo checkout.</b> Payments aren't connected yet, so no card is needed and nothing is charged.</div></div></div>
+        <div class="full"><label class="consent"><input type="checkbox" required> I agree to the <a href="policy.html?p=terms">Terms</a> and <a href="policy.html?p=pattern-license">Pattern License</a>, and understand digital files are non-returnable.</label></div>
+        <div class="full"><button class="btn btn--primary btn--block" type="submit"><i class="fa-solid fa-lock"></i> Place order</button></div>
+      </div>
+    </form>
+    <aside class="box summary"><h3>Order summary</h3><div id="coSummary"></div></aside>
+  </div>
+</div></section>
+
+</main>
+<div id="site-footer"></div>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/app.js"></script>
+<script>PS.mount();</script>
+<script src="assets/js/pages.js"></script>
+</body>
+</html>

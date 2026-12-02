@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PatternSewer | Sew Something Beautiful, One Stitch at a Time</title>
+<meta name="description" content="Simple sewing tutorials, lovely PDF patterns and inspiration for turning fabric into something you love.">
+<meta name="theme-color" content="#5b3fd9">
+<meta property="og:title" content="PatternSewer | Sew Something Beautiful, One Stitch at a Time">
+<meta property="og:description" content="Simple sewing tutorials, lovely PDF patterns and inspiration for turning fabric into something you love.">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet" href="assets/css/style.css">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('ps_theme')||'light'}catch(e){}</script>
+</head>
+<body data-page="home">
+<div id="site-header"></div>
+<main id="main">
+
+<section class="hero">
+  <div class="container hero__grid">
+    <div>
+      <span class="eyebrow reveal">A little creativity. A lot of heart.</span>
+      <h1><span class="line"><span>Sew Something</span></span><span class="line"><span><em class="hl">Beautiful,</em></span></span><span class="line"><span>One Stitch at a Time</span></span></h1>
+      <p class="hero__lead reveal">Simple tutorials, lovely patterns, and inspiration for turning fabric into something you love.</p>
+      <div class="hero__cta reveal">
+        <a href="tutorials.html" class="btn btn--primary">Start Learning <i class="fa-solid fa-arrow-right"></i></a>
+        <a href="shop.html" class="btn btn--ghost"><i class="fa-solid fa-store"></i> Browse Patterns</a>
+      </div>
+      <div class="hero__note reveal">
+        <div class="avatars"><span style="background:#ff6b6b">E</span><span style="background:#5b3fd9">S</span><span style="background:#2ec4b6">A</span><span style="background:#ffb547">H</span></div>
+        <div>Made for beginners, dreamers, and everyday makers.<br><span class="hero__heart">a little handmade happiness ♡</span></div>
+      </div>
+    </div>
+    <div class="hero__visual reveal reveal-z" aria-hidden="true">
+      <svg class="thread-path" viewBox="0 0 500 500"><path d="M20,420 C120,300 60,180 200,160 S380,260 470,60"/></svg>
+      <div class="hero__card"><div class="hero__machine"><i class="fa-solid fa-scissors"></i></div></div>
+      <span class="spool"></span>
+      <div class="float-chip float-chip--1"><i class="fa-solid fa-ribbon"></i><div>Fabric Hair Bow<small>20 min · Beginner</small></div></div>
+      <div class="float-chip float-chip--3"><i class="fa-solid fa-star"></i><div>4.9 / 5<small>from happy makers</small></div></div>
+      <div class="float-chip float-chip--2"><i class="fa-solid fa-gift"></i><div>Free PDF pattern<small>Download today</small></div></div>
+    </div>
+  </div>
+</section>
+
+<div class="container">
+  <div class="stats">
+    <div class="stat reveal"><i class="fa-solid fa-book-open"></i><div><b id="statTuts" data-count="13">0</b><span>Step-by-step tutorials</span></div></div>
+    <div class="stat reveal"><i class="fa-solid fa-file-pdf"></i><div><b id="statPats" data-count="9">0</b><span>PDF patterns</span></div></div>
+    <div class="stat reveal"><i class="fa-solid fa-users"></i><div><b data-count="12500" data-suffix="+">0</b><span>Makers in our community</span></div></div>
+    <div class="stat reveal"><i class="fa-solid fa-heart"></i><div><b data-count="98" data-suffix="%">0</b><span>Would recommend</span></div></div>
+  </div>
+</div>
+
+<section class="section">
+  <div class="container">
+    <div class="sec-head reveal"><div><span class="eyebrow">Find your project</span><h2>What would you love to make?</h2></div><p>Pick a category and start with something small and lovely.</p></div>
+    <div class="cats" id="homeCats"></div>
+  </div>
+</section>
+
+<section class="section section--tint">
+  <div class="container">
+    <div class="sec-head reveal"><div><span class="eyebrow">Fresh from the sewing table</span><h2>Little projects. <em class="hl">Lovely</em> possibilities.</h2></div><a href="tutorials.html" class="btn btn--ghost">All tutorials <i class="fa-solid fa-arrow-right"></i></a></div>
+    <div class="grid grid--3" id="homeTuts"></div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="promo reveal">
+      <div>
+        <span class="eyebrow eyebrow--light">A little gift for your next project</span>
+        <h2>Your next lovely make starts here.</h2>
+        <p>Try our free fabric bow pattern — a measured cutting guide, seam allowance notes and beginner-friendly instructions.</p>
+        <ul class="promo__list"><li><i class="fa-solid fa-check"></i> Printable PDF with a 1 in test square</li><li><i class="fa-solid fa-check"></i> A4 &amp; US Letter friendly</li><li><i class="fa-solid fa-check"></i> Pairs with the full step-by-step tutorial</li></ul>
+        <div class="hero__cta" style="margin:0"><a href="free-patterns.html" class="btn btn--primary">Explore Free Patterns <i class="fa-solid fa-gift"></i></a><a id="promoDl" href="#" download class="btn btn--white"><i class="fa-solid fa-download"></i> Quick download</a></div>
+      </div>
+      <div class="promo__art" id="promoArt"></div>
+    </div>
+  </div>
+</section>
+
+<section class="section section--tint">
+  <div class="container">
+    <div class="sec-head reveal"><div><span class="eyebrow">The pattern shop</span><h2>Patterns to <em class="hl">Fall in Love</em> With</h2><p>Thoughtfully designed. Ready for your next making day.</p></div><a href="shop.html" class="btn btn--ghost">Visit the shop <i class="fa-solid fa-arrow-right"></i></a></div>
+    <div class="grid grid--4" id="homeShop"></div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container split">
+    <div class="split__media reveal reveal-l">
+      <div class="art tone-violet pat-gingham" role="img" aria-label="A welcoming sewing space with cotton fabrics and a sewing machine"><span class="art__blob"></span><span class="art__ring"></span><i class="fa-solid fa-house-chimney-window art__icon"></i><span class="art__stitch"></span></div>
+      <div class="split__badge"><i class="fa-solid fa-mug-hot"></i><div><b>Pull up a chair</b><br><small class="muted">There's always room at the sewing table</small></div></div>
+    </div>
+    <div class="reveal reveal-r">
+      <span class="eyebrow">Hello, fellow maker</span>
+      <h2>I'm Mathilda. Let's make something <em class="hl">lovely.</em></h2>
+      <p class="muted" style="font-size:18px">Welcome to PatternSewer — a place to slow down, learn new stitches and appreciate the beauty of handmade things. Whether it's your very first seam or your fiftieth bow, you're in the right place.</p>
+      <ul class="checks"><li><i class="fa-solid fa-check"></i>Beginner-friendly explanations, one skill at a time</li><li><i class="fa-solid fa-check"></i>Measured supply lists and printable cutting guides</li><li><i class="fa-solid fa-check"></i>Clear, honest digital pattern details</li></ul>
+      <div class="signature">— Mathilda</div>
+      <a href="about.html" class="btn btn--primary">Pull up a chair <i class="fa-solid fa-chair"></i></a>
+    </div>
+  </div>
+</section>
+
+<section class="section section--tint" style="overflow:hidden">
+  <div class="container"><div class="sec-head reveal"><div><span class="eyebrow">Kind words</span><h2>Notes from the sewing table</h2></div><p>What makers say after their first finished project.</p></div></div>
+  <div class="marquee"><div class="marquee__track" id="quotes"></div></div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="supply-band reveal">
+      <div><span class="eyebrow">Supplies we love</span><h2>Good tools. Happy stitches.</h2><p class="muted" style="font-size:18px">Notes on fabric, thread and the everyday supplies that make sewing easier — buy only what your project needs.</p><a href="supplies.html" class="btn btn--primary">Supplies We Love <i class="fa-solid fa-arrow-right"></i></a></div>
+      <div class="supply-icons">
+        <div><i class="fa-solid fa-layer-group"></i><span>Fabrics</span></div><div><i class="fa-solid fa-circle-dot"></i><span>Thread</span></div><div><i class="fa-solid fa-thumbtack"></i><span>Needles &amp; Pins</span></div>
+        <div><i class="fa-solid fa-gear"></i><span>Machines</span></div><div><i class="fa-solid fa-scissors"></i><span>Scissors</span></div><div><i class="fa-solid fa-paperclip"></i><span>Clips &amp; Elastic</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+<div id="site-footer"></div>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/app.js"></script>
+<script>PS.mount();</script>
+<script src="assets/js/pages.js"></script>
+</body>
+</html>

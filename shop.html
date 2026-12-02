@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pattern Shop | PatternSewer</title>
+<meta name="description" content="Digital PDF sewing patterns: hair bows, scrunchies, quilt blocks, tote bags, kids' dresses and men's accessories.">
+<meta name="theme-color" content="#5b3fd9">
+<meta property="og:title" content="Pattern Shop | PatternSewer">
+<meta property="og:description" content="Digital PDF sewing patterns: hair bows, scrunchies, quilt blocks, tote bags, kids' dresses and men's accessories.">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet" href="assets/css/style.css">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('ps_theme')||'light'}catch(e){}</script>
+</head>
+<body data-page="shop">
+<div id="site-header"></div>
+<main id="main">
+
+<section class="page-hero"><div class="container"><nav class="crumbs" aria-label="Breadcrumb"><a href="index.html"><i class="fa-solid fa-house"></i> Home</a><i class="fa-solid fa-chevron-right"></i><span aria-current="page">Shop</span></nav>
+  <div class="reveal"><span class="eyebrow">The PatternSewer pattern shop</span><h1>Your next <em class="hl">favourite make</em></h1><p class="lead">Lovely little patterns, thoughtfully put together for your sewing days.</p></div>
+</div></section>
+<section class="section" style="padding-top:0"><div class="container">
+  <div class="filters reveal">
+      <div class="field"><i class="fa-solid fa-magnifying-glass"></i><input class="input" id="fQ" placeholder="Search projects" aria-label="Search projects"></div>
+      <div class="field"><select class="select" id="fCat" aria-label="Category"></select></div>
+      <div class="field"><select class="select" id="fLevel" aria-label="Skill level"><option value="">Any skill level</option><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select></div>
+      <div class="field"><select class="select" id="fAud" aria-label="Audience"><option value="">For everyone</option><option>Women</option><option>Kids</option><option>Men</option></select></div>
+      <div class="field"><select class="select" id="fSort" aria-label="Sort"><option value="featured">Featured first</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option></select></div>
+    </div>
+  <div class="count-line"><span id="count"></span><a href="cart.html" class="link-arrow"><i class="fa-solid fa-bag-shopping"></i> View bag</a></div>
+  <div class="grid grid--3" id="list"></div>
+  <div class="pager" id="pager"></div>
+</div></section>
+
+</main>
+<div id="site-footer"></div>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/app.js"></script>
+<script>PS.mount();</script>
+<script src="assets/js/pages.js"></script>
+</body>
+</html>
