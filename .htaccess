@@ -7,6 +7,9 @@ DirectoryIndex index.php
 <IfModule mod_rewrite.c>
   RewriteEngine On
 
+  # Tell PHP that clean URLs are available
+  RewriteRule ^ - [E=PS_REWRITE:1]
+
   # Work out the folder the site lives in (e.g. /PatternSewer/)
   RewriteCond %{REQUEST_URI}::$1 ^(.*?/)(.*)::\2$
   RewriteRule ^(.*)$ - [E=PS_BASE:%1]

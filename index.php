@@ -22,11 +22,12 @@ require __DIR__ . '/app/layout.php';
 
 $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
 $path = trim(rawurldecode(substr($path, strlen(BASE) - 1)), '/');
+if ($path === 'index.php' || strpos($path, 'index.php/') === 0) $path = trim(substr($path, 9), '/');
 $seg = $path === '' ? [] : explode('/', $path);
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 
 /* Old .html links → new clean URLs (keeps SEO from the static version) */
-if (preg_match('~^(index|tutorials|shop|free-patterns|supplies|about|contact|search|sitemap|cart|checkout|tutorial|product|category|policy)\.(html|php)$~', $path, $m)) {
+if (preg_match('~^(index|tutorials|shop|free-patterns|supplies|about|contact|search|sitemap|cart|checkout|tutorial|product|category|policy)\.(html|php)$~', $path, $m) && $path !== 'index.php') {
     $map = ['index' => '', 'tutorial' => 'tutorials/' . ($_GET['slug'] ?? ''), 'product' => 'shop/' . ($_GET['slug'] ?? ''),
             'category' => 'category/' . ($_GET['c'] ?? ''), 'policy' => (string)($_GET['p'] ?? '')];
     $to = $map[$m[1]] ?? $m[1];
