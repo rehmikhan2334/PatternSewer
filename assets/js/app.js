@@ -35,6 +35,36 @@
     }
   };
 
+  /* ---------------- Backend API (PHP + MySQL) ----------------
+     When /api/index.php is available (PHP hosting) the site loads and
+     saves data through it. On static hosting (GitHub Pages) it falls
+     back to the browser-only demo store automatically. */
+  const inDash = /\/dashboard\//.test(location.pathname);
+  const API_URL = (inDash ? "../" : "") + "api/index.php";
+  const Api = {
+    online: false,
+    async call(action, data, method) {
+      const opt = { method: method || (data ? "POST" : "GET"), credentials: "same-origin", headers: { Accept: "application/json" } };
+      if (data) { opt.headers["Content-Type"] = "application/json"; opt.body = JSON.stringify(data); }
+      const r = await fetch(API_URL + "?action=" + encodeURIComponent(action), opt);
+      const j = await r.json();
+      if (!r.ok || j.ok === false) throw new Error(j.error || "Request failed");
+      return j;
+    },
+    async boot() {
+      try {
+        const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 5000);
+        const r = await fetch(API_URL + "?action=bootstrap", { credentials: "same-origin", signal: ctl.signal, headers: { Accept: "application/json" } });
+        clearTimeout(t);
+        const j = await r.json();
+        if (j && j.ok && j.data) { Object.keys(j.data).forEach((k) => (DB[k] = j.data[k])); Api.online = true; Api.admin = !!j.admin; safe.set(KEY, JSON.stringify(DB)); }
+      } catch (e) { Api.online = false; }
+      return Api.online;
+    },
+    /* fire-and-forget public write */
+    send(action, data) { return Api.online ? Api.call(action, data).catch(() => {}) : Promise.resolve(); }
+  };
+
   /* ---------------- Helpers ---------------- */
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -49,13 +79,12 @@
   const PATTERNS = ["dots", "gingham", "stripes", "waves", "cross", "diamond"];
   function art(item, opts = {}) {
     const c = cat(item.category);
-    if (item.image) return `<div class="art art--img ${opts.cls || ""}"><img src="${esc(item.image)}" alt="${esc(item.title || item.name)}" loading="lazy"></div>`;
     const seed = (item.slug || "x").split("").reduce((a, ch) => a + ch.charCodeAt(0), 0);
     const p = PATTERNS[seed % PATTERNS.length];
     return `<div class="art tone-${c.tone} pat-${p} ${opts.cls || ""}" role="img" aria-label="${esc(item.title || item.name)} illustration">
       <span class="art__blob"></span><span class="art__ring"></span>
       <i class="fa-solid ${item.icon || c.icon} art__icon"></i>
-      <span class="art__stitch"></span></div>`;
+      <span class="art__stitch"></span>${item.image ? `<img class="art__photo" src="${esc(item.image)}" alt="${esc(item.title || item.name)}" loading="lazy" decoding="async" onerror="this.remove()">` : ""}</div>`;
   }
 
   function toast(msg, type = "ok") {
@@ -69,7 +98,7 @@
   /* Send a form to the owner's email (FormSubmit) — best effort */
   function sendEmail(subject, data) {
     const to = DB.settings.formEmail;
-    if (!to) return Promise.resolve();
+    if (!to || Api.online) return Promise.resolve(); // with the PHP backend, the server emails you instead
     return fetch("https://formsubmit.co/ajax/" + encodeURIComponent(to), {
       method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify(Object.assign({ _subject: subject, _template: "table", _captcha: "false" }, data))
@@ -255,6 +284,7 @@
       const subs = DB.subscribers;
       if (subs.some((s) => s.email.toLowerCase() === email.toLowerCase())) { toast("You're already on the list — thank you! ♡", "info"); return; }
       subs.unshift({ email, date: new Date().toISOString().slice(0, 10), source: f.dataset.newsletter }); Store.save();
+      Api.send("subscribe", { email, source: f.dataset.newsletter });
       sendEmail("New PatternSewer subscriber", { email, source: f.dataset.newsletter });
       f.reset(); toast("Welcome to the sewing table! Check your inbox ♡");
     });
@@ -294,11 +324,29 @@
     return `<nav class="crumbs" aria-label="Breadcrumb"><a href="index.html"><i class="fa-solid fa-house"></i> Home</a>${items.map(([l, h]) => `<i class="fa-solid fa-chevron-right"></i>${h ? `<a href="${h}">${esc(l)}</a>` : `<span aria-current="page">${esc(l)}</span>`}`).join("")}</nav>`;
   }
 
+  /* ---------------- SEO ---------------- */
+  function seo(o) {
+    const S = DB.settings, base = S.siteUrl || location.origin + "/";
+    const url = o.url || location.href.split("#")[0];
+    const setMeta = (attr, key, val) => { if (!val) return; let m = document.head.querySelector(`meta[${attr}="${key}"]`); if (!m) { m = document.createElement("meta"); m.setAttribute(attr, key); document.head.appendChild(m); } m.setAttribute("content", val); };
+    if (o.title) { document.title = o.title; setMeta("property", "og:title", o.title); setMeta("name", "twitter:title", o.title); }
+    if (o.description) { setMeta("name", "description", o.description); setMeta("property", "og:description", o.description); setMeta("name", "twitter:description", o.description); }
+    setMeta("name", "keywords", [o.keywords, S.keywords].filter(Boolean).join(", "));
+    if (o.image) { setMeta("property", "og:image", o.image); setMeta("name", "twitter:image", o.image); }
+    setMeta("property", "og:url", url); setMeta("property", "og:type", o.type || "website");
+    let c = document.head.querySelector('link[rel="canonical"]'); if (!c) { c = document.createElement("link"); c.rel = "canonical"; document.head.appendChild(c); } c.href = url;
+    (o.jsonld || []).forEach((d) => { const sc = document.createElement("script"); sc.type = "application/ld+json"; sc.textContent = JSON.stringify(Object.assign({ "@context": "https://schema.org" }, d)); document.head.appendChild(sc); });
+    return base;
+  }
+  const absUrl = (path) => new URL(path, (DB.settings.siteUrl || location.href)).href;
+
   /* ---------------- Public API ---------------- */
   window.PS = {
+    Api, seo, absUrl,
     Store, $, $$, esc, money, param, cat, fmtTime, audience, art, toast, sendEmail, slugify,
     tutorialCard, productCard, newsletter, breadcrumb, search, reveal,
     updateCartCount() { $$(".cart-count").forEach((c) => { const n = Store.cart.count(); c.textContent = n; c.classList.toggle("has", n > 0); }); },
+    boot(run) { return Api.boot().then(() => { run && run(); }); },
     mount() {
       const h = document.getElementById("site-header"), f = document.getElementById("site-footer");
       if (h) h.outerHTML = header();

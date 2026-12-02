@@ -5,14 +5,20 @@
    ========================================================= */
 (function () {
   "use strict";
-  const { Store, $, $$, esc, money, param, cat, fmtTime, audience, art, toast, sendEmail, tutorialCard, productCard, breadcrumb } = PS;
+  const { Store, Api, seo, absUrl, $, $$, esc, money, param, cat, fmtTime, audience, art, toast, sendEmail, tutorialCard, productCard, breadcrumb } = PS;
   const DB = Store.all();
   const activeProducts = () => DB.products.filter((p) => p.active !== false).sort((a, b) => (a.featured || 99) - (b.featured || 99));
   const setTitle = (t) => (document.title = t + " | PatternSewer");
+  const crumbLd = (items) => ({ "@type": "BreadcrumbList", itemListElement: [["Home", "index.html"]].concat(items).map(([n, u], i) => ({ "@type": "ListItem", position: i + 1, name: n, item: absUrl(u || location.pathname.split("/").pop() + location.search) })) });
 
   const pages = {
     /* ---------------- HOME ---------------- */
     home() {
+      heroSlider();
+      const S = DB.settings;
+      seo({ title: "PatternSewer | Sewing Patterns, Free PDF Patterns & Sewing Tutorials for Beginners", description: "Learn to sew with simple step-by-step tutorials and printable PDF sewing patterns — hair bows, scrunchies, patchwork quilt blocks, tote bags, kids' dresses and bow ties. Free bow pattern included.", image: DB.slides && DB.slides[0] && DB.slides[0].image,
+        jsonld: [{ "@type": "WebSite", name: S.siteName, url: absUrl("index.html"), potentialAction: { "@type": "SearchAction", target: absUrl("search.html") + "?q={search_term_string}", "query-input": "required name=search_term_string" } },
+                 { "@type": "Organization", name: S.siteName, url: absUrl("index.html"), logo: absUrl("assets/img/favicon.svg"), email: S.contactEmail, slogan: S.tagline }] });
       $("#homeCats").innerHTML = DB.categories.map((c) => `<a class="cat-tile reveal" href="category.html?c=${c.slug}"><i class="fa-solid ${c.icon}"></i><b>${c.name}</b></a>`).join("");
       $("#homeTuts").innerHTML = DB.tutorials.filter((t) => t.featured).slice(0, 6).map(tutorialCard).join("");
       $("#homeShop").innerHTML = activeProducts().slice(0, 4).map(productCard).join("");
@@ -42,7 +48,11 @@
       const t = DB.tutorials.find((x) => x.slug === param("slug")) || DB.tutorials[0];
       const c = cat(t.category);
       setTitle(t.title + (t.level === "Beginner" ? " (Beginner Tutorial)" : ""));
-      t.views = (t.views || 0) + 1; Store.save();
+      t.views = (t.views || 0) + 1; Store.save(); Api.send("view", { slug: t.slug });
+      seo({ title: t.title + " — Step-by-Step Sewing Tutorial | PatternSewer", description: t.excerpt + " " + t.level + " sewing tutorial, " + fmtTime(t.time) + ", materials list, steps, tips and FAQ.", keywords: [t.title, c.name + " sewing tutorial", "how to sew " + t.title.replace(/^(How to Sew|Sew|Your|The|A)\s+/i, "").toLowerCase(), t.level.toLowerCase() + " sewing project"].join(", "), image: t.image, type: "article",
+        jsonld: [{ "@type": "HowTo", name: t.title, description: t.excerpt, image: t.image, totalTime: "PT" + t.time + "M", estimatedCost: { "@type": "MonetaryAmount", currency: "USD", value: t.cost }, supply: t.materials.map((m) => ({ "@type": "HowToSupply", name: m.name })), step: t.steps.map((st, i) => ({ "@type": "HowToStep", position: i + 1, name: st.t, text: st.d })) },
+                 { "@type": "FAQPage", mainEntity: t.faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
+                 crumbLd([["Tutorials", "tutorials.html"], [c.name, "category.html?c=" + c.slug], [t.title]])] });
       const fp = DB.freePatterns.find((f) => f.slug === t.slug && f.status === "free");
       const related = DB.tutorials.filter((x) => x.slug !== t.slug).sort((a, b) => (a.category === t.category ? -1 : 1) - (b.category === t.category ? -1 : 1)).slice(0, 3);
       const url = encodeURIComponent(location.href), title = encodeURIComponent(t.title);
@@ -137,6 +147,8 @@
       const p = DB.products.find((x) => x.slug === param("slug")) || DB.products[0];
       const c = cat(p.category);
       setTitle(p.name);
+      seo({ title: p.name + " — PDF Sewing Pattern (" + p.level + ") | PatternSewer", description: p.tagline + " " + p.description + " Instant PDF download, A4 & US Letter.", keywords: [p.name, p.name + " pattern", c.name + " PDF pattern", "printable sewing pattern", "instant download sewing pattern"].join(", "), image: p.image, type: "product",
+        jsonld: [{ "@type": "Product", name: p.name, description: p.description, image: p.image, sku: p.slug, category: c.name, brand: { "@type": "Brand", name: DB.settings.siteName }, offers: { "@type": "Offer", price: p.price.toFixed(2), priceCurrency: "USD", availability: "https://schema.org/InStock", url: absUrl("product.html?slug=" + p.slug) } }, crumbLd([["Shop", "shop.html"], [p.name]])] });
       const related = activeProducts().filter((x) => x.slug !== p.slug).slice(0, 4);
       const tut = DB.tutorials.find((t) => t.category === p.category);
       $("#app").innerHTML = `
@@ -223,6 +235,7 @@
     category() {
       const c = DB.categories.find((x) => x.slug === param("c")) || DB.categories[0];
       setTitle(c.name);
+      seo({ title: c.name + " — Sewing Tutorials & Patterns | PatternSewer", description: c.blurb + " Browse " + c.name.toLowerCase() + " tutorials and PDF patterns.", keywords: [c.name + " sewing", c.name + " pattern", c.name + " tutorial"].join(", "), jsonld: [crumbLd([["Tutorials", "tutorials.html"], [c.name]])] });
       const tuts = c.slug === "beginners" ? DB.tutorials.filter((t) => t.level === "Beginner") : DB.tutorials.filter((t) => t.category === c.slug);
       const prods = activeProducts().filter((p) => p.category === c.slug);
       $("#app").innerHTML = `
@@ -264,6 +277,7 @@
     policy() {
       const p = DB.policies.find((x) => x.slug === param("p")) || DB.policies[0];
       setTitle(p.title);
+      seo({ title: p.title + " | PatternSewer", description: p.title + " for PatternSewer sewing tutorials and PDF patterns." });
       $("#app").innerHTML = `
       <section class="page-hero"><div class="container">${breadcrumb([[p.title]])}<span class="eyebrow">The thoughtful details</span><h1>${esc(p.title)}</h1><p class="lead">Last updated ${new Date().toLocaleDateString("en-GB", { month: "long", year: "numeric" })}</p></div></section>
       <section class="section"><div class="container layout"><div class="policy prose">${p.sections.map(([h, t]) => `<section class="reveal"><h2>${esc(h)}</h2><p>${esc(t)}</p></section>`).join("")}
@@ -310,6 +324,7 @@
         if (!DB.customers.some((c) => c.email === order.email)) DB.customers.unshift({ id: "C-" + (1001 + DB.customers.length), name: order.customer, email: order.email, country: f.get("country"), joined: order.date });
         items.forEach((i) => (i.p.sales = (i.p.sales || 0) + i.qty));
         Store.save(); Store.cart.clear();
+        Api.send("order", { name: order.customer, email: order.email, country: f.get("country"), items: order.items });
         sendEmail("New PatternSewer order " + id, { order: id, name: order.customer, email: order.email, country: f.get("country"), items: items.map((i) => i.p.name + " × " + i.qty).join(", "), total: money(total) });
         $("#coWrap").innerHTML = `<div class="success"><div class="success__icon"><i class="fa-solid fa-check"></i></div><h1 style="font-size:44px">Thank you, ${esc(order.customer.split(" ")[0])}!</h1><p class="lead muted">Order <b>${id}</b> is confirmed (demo). Your pattern files will be sent to <b>${esc(order.email)}</b> once checkout is connected.</p><div class="hero__cta" style="justify-content:center"><a class="btn btn--primary" href="tutorials.html">Find a tutorial</a><a class="btn btn--ghost" href="shop.html">Back to shop</a></div></div>`;
         scrollTo({ top: 0, behavior: "smooth" });
@@ -324,6 +339,7 @@
         btn.disabled = true; btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Sending…`;
         const m = { id: Date.now(), date: new Date().toISOString().slice(0, 10), name: f.get("name"), email: f.get("email"), subject: f.get("subject"), message: f.get("message"), read: false };
         DB.messages.unshift(m); Store.save();
+        Api.send("contact", { name: m.name, email: m.email, subject: m.subject, message: m.message });
         sendEmail("PatternSewer contact: " + m.subject, { name: m.name, email: m.email, subject: m.subject, message: m.message, _replyto: m.email }).finally(() => {
           e.target.reset(); btn.disabled = false; btn.innerHTML = `Send message <i class="fa-solid fa-paper-plane"></i>`;
           toast("Thank you! Your note is on its way to " + esc(DB.settings.author) + " ♡");
@@ -374,10 +390,45 @@
   }
 
   function trackDownloads() {
-    $$("[data-dl]").forEach((a) => { if (a.dataset.bound) return; a.dataset.bound = 1; a.addEventListener("click", () => { const f = DB.freePatterns.find((x) => x.slug === a.dataset.dl); if (f) { f.downloads = (f.downloads || 0) + 1; Store.save(); } toast("Your free pattern is downloading ♡"); }); });
+    $$("[data-dl]").forEach((a) => { if (a.dataset.bound) return; a.dataset.bound = 1; a.addEventListener("click", () => { const f = DB.freePatterns.find((x) => x.slug === a.dataset.dl); if (f) { f.downloads = (f.downloads || 0) + 1; Store.save(); Api.send("download", { slug: f.slug }); } toast("Your free pattern is downloading ♡"); }); });
   }
 
-  const page = document.body.dataset.page;
-  if (pages[page]) pages[page]();
-  PS.reveal();
+  /* ---------------- Hero slider ---------------- */
+  function heroSlider() {
+    const el = $("#heroSlider"); if (!el || !DB.slides || !DB.slides.length) return;
+    const slides = DB.slides;
+    el.innerHTML = slides.map((s, i) => `<div class="slide ${i === 0 ? "on" : ""}" aria-hidden="${i !== 0}">
+        <div class="slide__bg" style="background-image:url('${esc(s.image)}')"></div>
+        <div class="container slide__inner"><div class="slide__content">
+          <span class="eyebrow eyebrow--light">${esc(s.eyebrow)}</span>
+          <${i === 0 ? "h1" : "h2"} class="slide__title">${s.title.replace(/<em>/g, '<em class="hl hl--light">')}</${i === 0 ? "h1" : "h2"}>
+          <p class="slide__text">${esc(s.text)}</p>
+          <div class="hero__cta"><a class="btn btn--primary" href="${esc(s.cta[1])}">${esc(s.cta[0])} <i class="fa-solid fa-arrow-right"></i></a>${s.cta2 ? `<a class="btn btn--glass" href="${esc(s.cta2[1])}">${esc(s.cta2[0])}</a>` : ""}</div>
+          ${i === 0 ? `<div class="hero__note"><div class="avatars"><span style="background:#ff6b6b">E</span><span style="background:#5b3fd9">S</span><span style="background:#2ec4b6">A</span><span style="background:#ffb547">H</span></div><div>Made for beginners, dreamers, and everyday makers.<br><span class="hero__heart">a little handmade happiness ♡</span></div></div>` : ""}
+        </div></div></div>`).join("") +
+      `<button class="slider__arrow slider__arrow--prev" aria-label="Previous slide"><i class="fa-solid fa-chevron-left"></i></button><button class="slider__arrow slider__arrow--next" aria-label="Next slide"><i class="fa-solid fa-chevron-right"></i></button>
+       <div class="slider__dots">${slides.map((_, i) => `<button aria-label="Go to slide ${i + 1}" class="${i === 0 ? "on" : ""}" data-i="${i}"><span></span></button>`).join("")}</div>`;
+    let cur = 0, timer; const D = 6500;
+    const go = (n) => {
+      const all = $$(".slide", el), dots = $$(".slider__dots button", el);
+      cur = (n + all.length) % all.length;
+      all.forEach((s, i) => { s.classList.toggle("on", i === cur); s.setAttribute("aria-hidden", i !== cur); });
+      dots.forEach((d, i) => { d.classList.toggle("on", i === cur); });
+      clearTimeout(timer); timer = setTimeout(() => go(cur + 1), D);
+    };
+    $(".slider__arrow--prev", el).onclick = () => go(cur - 1);
+    $(".slider__arrow--next", el).onclick = () => go(cur + 1);
+    $$(".slider__dots button", el).forEach((b) => (b.onclick = () => go(+b.dataset.i)));
+    let x0 = null; el.addEventListener("touchstart", (e) => (x0 = e.touches[0].clientX), { passive: true });
+    el.addEventListener("touchend", (e) => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 50) go(cur + (dx < 0 ? 1 : -1)); x0 = null; });
+    el.addEventListener("mouseenter", () => clearTimeout(timer)); el.addEventListener("mouseleave", () => go(cur));
+    document.addEventListener("visibilitychange", () => (document.hidden ? clearTimeout(timer) : go(cur)));
+    go(0);
+  }
+
+  PS.runPage = function () {
+    const page = document.body.dataset.page;
+    if (pages[page]) pages[page]();
+    PS.reveal();
+  };
 })();

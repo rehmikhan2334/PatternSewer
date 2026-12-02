@@ -14,6 +14,21 @@
   const today = () => new Date().toISOString().slice(0, 10);
   const slugify = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
   const charts = [];
+  const API = PS.Api;
+  const CONTENT = ["settings", "categories", "tutorials", "products", "freePatterns", "supplies", "policies", "slides"];
+  let pushT;
+  /* With the PHP backend, push content changes to MySQL */
+  function pushContent() {
+    if (!API.online) return;
+    clearTimeout(pushT);
+    pushT = setTimeout(() => {
+      const body = {}; CONTENT.forEach((k) => (body[k] = DB[k]));
+      API.call("save_content", body).catch((e) => toast("Couldn't save to the database: " + esc(e.message), "err"));
+    }, 250);
+  }
+  /* Run a backend operation (no-op in browser-only mode) */
+  const op = (action, data) => (API.online ? API.call(action, data).catch((e) => toast(esc(e.message), "err")) : Promise.resolve());
+  const loggedIn = () => (API.online ? !!API.admin : ss.get("ps_admin") === "1");
 
   /* ---------------- Auth ---------------- */
   function showLogin() { $("#app").hidden = true; $("#login").hidden = false; $("#lsP").textContent = DB.products.length; $("#lsT").textContent = DB.tutorials.length; $("#lsO").textContent = DB.orders.length; }
@@ -21,10 +36,15 @@
   $("#loginForm").addEventListener("submit", (e) => {
     e.preventDefault();
     const u = $("#lu").value.trim().toLowerCase();
+    if (API.online) {
+      API.call("login", { email: u, password: $("#lp").value }).then(() => API.boot()).then(() => { DB = Store.all(); showApp(); toast("Welcome back, " + esc(S().author) + "!"); })
+        .catch((err) => toast(esc(err.message), "err"));
+      return;
+    }
     if ((u === adminEmail().toLowerCase() || u === "admin") && $("#lp").value.trim() === pass()) { ss.set("ps_admin", "1"); showApp(); toast("Welcome back, " + esc(S().author) + "!"); }
     else { toast("Incorrect email or password", "err"); $("#loginForm").animate([{ transform: "translateX(0)" }, { transform: "translateX(-10px)" }, { transform: "translateX(10px)" }, { transform: "translateX(0)" }], { duration: 300 }); }
   });
-  $("#logout").addEventListener("click", () => { ss.del("ps_admin"); location.hash = ""; showLogin(); });
+  $("#logout").addEventListener("click", () => { ss.del("ps_admin"); op("logout"); API.admin = false; location.hash = ""; showLogin(); });
 
   /* ---------------- Theme + mobile menu ---------------- */
   const applyTheme = (t) => { document.documentElement.dataset.theme = t; $$("[data-theme-toggle] i").forEach((i) => (i.className = "fa-solid " + (t === "dark" ? "fa-sun" : "fa-moon"))); charts.forEach((c) => c.update()); };
@@ -44,7 +64,7 @@
 
   /* ---------------- Helpers ---------------- */
   const status = (s) => `<span class="status s-${String(s).toLowerCase()}">${esc(s)}</span>`;
-  const save = (msg) => { Store.save(); badges(); msg && toast(msg); };
+  const save = (msg, content = true) => { Store.save(); if (content) pushContent(); badges(); msg && toast(msg); };
   const csv = (rows, name) => {
     const text = rows.map((r) => r.map((c) => `"${String(c ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "text/csv" })); a.download = name; a.click(); toast("Exported " + name);
@@ -115,8 +135,8 @@
         $("#tb").innerHTML = list.map((o) => `<tr><td><b>${o.id}</b></td><td><div class="cell-main"><div><b>${esc(o.customer)}</b><small>${esc(o.email)}</small></div></div></td><td>${o.items.map(([s2, q2]) => esc(prodName(s2)) + " × " + q2).join("<br>")}</td><td>${o.date}</td><td><b>${money(o.total)}</b></td>
           <td>${sel("st-" + o.id, ["Processing", "Completed", "Refunded", "Cancelled"], o.status).replace('class="select input"', 'class="select mini" data-st="' + o.id + '"')}</td>
           <td><div class="row-actions"><button data-view-o="${o.id}" title="View"><i class="fa-regular fa-eye"></i></button><a href="mailto:${esc(o.email)}?subject=Your PatternSewer order ${o.id}" title="Email customer"><i class="fa-regular fa-envelope"></i></a><button class="del" data-del="${o.id}" title="Delete"><i class="fa-regular fa-trash-can"></i></button></div></td></tr>`).join("") || `<tr><td colspan="7"><div class="empty">No orders found.</div></td></tr>`;
-        $$("[data-st]").forEach((x) => x.addEventListener("change", () => { DB.orders.find((o) => o.id === x.dataset.st).status = x.value; save("Order " + x.dataset.st + " marked " + x.value); }));
-        $$("[data-del]").forEach((b) => b.addEventListener("click", () => confirmBox("Delete order <b>" + b.dataset.del + "</b>?", () => { DB.orders = DB.orders.filter((o) => o.id !== b.dataset.del); Store.set("orders", DB.orders); save("Order deleted"); draw(); })));
+        $$("[data-st]").forEach((x) => x.addEventListener("change", () => { DB.orders.find((o) => o.id === x.dataset.st).status = x.value; op("order_status", { id: x.dataset.st, status: x.value }); save("Order " + x.dataset.st + " marked " + x.value, false); }));
+        $$("[data-del]").forEach((b) => b.addEventListener("click", () => confirmBox("Delete order <b>" + b.dataset.del + "</b>?", () => { op("order_delete", { id: b.dataset.del }); DB.orders = DB.orders.filter((o) => o.id !== b.dataset.del); Store.set("orders", DB.orders); save("Order deleted", false); draw(); })));
         $$("[data-view-o]").forEach((b) => b.addEventListener("click", () => { const o = DB.orders.find((x) => x.id === b.dataset.viewO);
           openModal("Order " + o.id, `<p>${status(o.status)} &nbsp; <span class="muted">${o.date}</span></p><p><b>${esc(o.customer)}</b><br><span class="muted">${esc(o.email)}</span></p><div class="table-wrap"><table class="t" style="min-width:0"><thead><tr><th>Pattern</th><th>Qty</th><th>Price</th></tr></thead><tbody>${o.items.map(([sl, q]) => { const p = DB.products.find((x) => x.slug === sl) || { price: 0 }; return `<tr><td>${esc(prodName(sl))}</td><td>${q}</td><td>${money(p.price * q)}</td></tr>`; }).join("")}</tbody></table></div><h3 style="text-align:right;margin-top:16px">Total ${money(o.total)}</h3>`); }));
       };
@@ -179,12 +199,33 @@
       }));
     } },
 
+    slides: { title: "Hero slider", sub: () => (DB.slides || []).length + " slides on the home page", render() {
+      return `<div class="toolbar"><button class="btn btn--primary btn--sm" id="add"><i class="fa-solid fa-plus"></i> Add slide</button><a class="btn btn--ghost btn--sm" href="../index.html" target="_blank"><i class="fa-regular fa-eye"></i> Preview home</a></div>
+        <div class="panel"><div class="table-wrap"><table class="t"><thead><tr><th>Slide</th><th>Button</th><th>Order</th><th></th></tr></thead><tbody>${(DB.slides || []).map((sl, i) => `<tr><td><div class="cell-main"><div class="thumb" style="width:96px;height:56px;background:url('${esc(sl.image)}') center/cover, var(--grad)"></div><div><b>${sl.title.replace(/<[^>]+>/g, "")}</b><small>${esc(sl.eyebrow)}</small></div></div></td><td>${esc(sl.cta[0])}</td><td>
+          <div class="row-actions" style="justify-content:flex-start"><button data-up="${i}" title="Move up"><i class="fa-solid fa-arrow-up"></i></button><button data-down="${i}" title="Move down"><i class="fa-solid fa-arrow-down"></i></button></div></td>
+          <td><div class="row-actions"><button data-edit="${i}"><i class="fa-regular fa-pen-to-square"></i></button><button class="del" data-del="${i}"><i class="fa-regular fa-trash-can"></i></button></div></td></tr>`).join("")}</tbody></table></div></div>`;
+    }, after() {
+      const L = (DB.slides = DB.slides || []);
+      const edit = (i) => { const isNew = i < 0; const sl = isNew ? { image: "", eyebrow: "", title: "", text: "", cta: ["Start Learning", "tutorials.html"], cta2: ["Browse Patterns", "shop.html"] } : L[i];
+        openModal(isNew ? "Add slide" : "Edit slide", `<div class="form-grid">${field("Background image URL", inp("sImg", sl.image, "url", 'placeholder="https://…"') + `<span class="hint">Use a wide photo (1920px). Free photos: pexels.com / unsplash.com</span>`, "full")}${field("Small label", inp("sEye", sl.eyebrow), "full")}${field("Heading — wrap a word in &lt;em&gt;…&lt;/em&gt; to highlight it", inp("sTitle", sl.title), "full")}${field("Text", area("sText", sl.text), "full")}${field("Button text", inp("sC1", sl.cta[0]))}${field("Button link", inp("sC1u", sl.cta[1]))}${field("Second button text", inp("sC2", sl.cta2 ? sl.cta2[0] : ""))}${field("Second button link", inp("sC2u", sl.cta2 ? sl.cta2[1] : ""))}</div>`,
+          `<button class="btn btn--ghost" data-close>Cancel</button><button class="btn btn--primary" id="sv">Save slide</button>`);
+        $("#sv").onclick = () => { if (!val("sImg") || !val("sTitle")) return toast("Image and heading are required", "err");
+          const d = { image: val("sImg"), eyebrow: val("sEye"), title: val("sTitle"), text: val("sText"), cta: [val("sC1"), val("sC1u")], cta2: val("sC2") ? [val("sC2"), val("sC2u")] : null };
+          isNew ? L.push(d) : Object.assign(sl, d); save("Slide saved"); closeModal(); route(); }; };
+      $("#add").onclick = () => edit(-1);
+      $$("[data-edit]").forEach((b) => (b.onclick = () => edit(+b.dataset.edit)));
+      $$("[data-del]").forEach((b) => (b.onclick = () => confirmBox("Delete this slide?", () => { L.splice(+b.dataset.del, 1); save("Slide deleted"); route(); })));
+      const mv = (i, d) => { const j = i + d; if (j < 0 || j >= L.length) return; [L[i], L[j]] = [L[j], L[i]]; save("Order updated"); route(); };
+      $$("[data-up]").forEach((b) => (b.onclick = () => mv(+b.dataset.up, -1)));
+      $$("[data-down]").forEach((b) => (b.onclick = () => mv(+b.dataset.down, 1)));
+    } },
+
     subscribers: { title: "Subscribers", sub: () => DB.subscribers.length + " newsletter subscribers", render() {
       return searchBar("Search emails…", `<button class="btn btn--ghost btn--sm" id="copy"><i class="fa-regular fa-copy"></i> Copy emails</button><button class="btn btn--ghost btn--sm" id="exp"><i class="fa-solid fa-file-csv"></i> Export CSV</button>`) + `<div class="panel"><div class="table-wrap"><table class="t"><thead><tr><th>Email</th><th>Signed up</th><th>Source</th><th></th></tr></thead><tbody id="tb"></tbody></table></div></div>`;
     }, after() {
       const draw = () => { const q = val("tq").toLowerCase();
         $("#tb").innerHTML = DB.subscribers.filter((s) => !q || s.email.toLowerCase().includes(q)).map((s) => `<tr><td><div class="cell-main"><span class="ico" style="width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:var(--bg-2);color:var(--primary)"><i class="fa-regular fa-envelope"></i></span><b>${esc(s.email)}</b></div></td><td>${s.date}</td><td>${esc(s.source)}</td><td><div class="row-actions"><button class="del" data-del="${esc(s.email)}"><i class="fa-regular fa-trash-can"></i></button></div></td></tr>`).join("") || `<tr><td colspan="4"><div class="empty">No subscribers yet.</div></td></tr>`;
-        $$("[data-del]").forEach((b) => b.addEventListener("click", () => confirmBox("Remove <b>" + b.dataset.del + "</b>?", () => { DB.subscribers = DB.subscribers.filter((s) => s.email !== b.dataset.del); Store.set("subscribers", DB.subscribers); save("Subscriber removed"); draw(); })));
+        $$("[data-del]").forEach((b) => b.addEventListener("click", () => confirmBox("Remove <b>" + b.dataset.del + "</b>?", () => { op("subscriber_delete", { email: b.dataset.del }); DB.subscribers = DB.subscribers.filter((s) => s.email !== b.dataset.del); Store.set("subscribers", DB.subscribers); save("Subscriber removed", false); draw(); })));
       };
       $("#tq").addEventListener("input", draw);
       $("#exp").addEventListener("click", () => csv([["Email", "Date", "Source"]].concat(DB.subscribers.map((s) => [s.email, s.date, s.source])), "patternsewer-subscribers.csv"));
@@ -196,8 +237,8 @@
       return DB.messages.map((m) => `<div class="msg ${m.read ? "" : "unread"}"><span class="author__av">${esc(m.name[0] || "?")}</span><div><b>${esc(m.subject)}</b> <small class="muted">· ${esc(m.name)} &lt;${esc(m.email)}&gt; · ${m.date}</small><p>${esc(m.message)}</p></div>
         <div class="row-actions"><a href="mailto:${esc(m.email)}?subject=Re: ${encodeURIComponent(m.subject)}" title="Reply"><i class="fa-solid fa-reply"></i></a><button data-read="${m.id}" title="Mark ${m.read ? "unread" : "read"}"><i class="fa-${m.read ? "solid" : "regular"} fa-envelope${m.read ? "" : "-open"}"></i></button><button class="del" data-del="${m.id}" title="Delete"><i class="fa-regular fa-trash-can"></i></button></div></div>`).join("") || `<div class="panel empty"><i class="fa-solid fa-inbox"></i>Your inbox is empty.</div>`;
     }, after() {
-      $$("[data-read]").forEach((b) => b.addEventListener("click", () => { const m = DB.messages.find((x) => String(x.id) === b.dataset.read); m.read = !m.read; save(); route(); }));
-      $$("[data-del]").forEach((b) => b.addEventListener("click", () => confirmBox("Delete this message?", () => { DB.messages = DB.messages.filter((x) => String(x.id) !== b.dataset.del); Store.set("messages", DB.messages); save("Message deleted"); route(); })));
+      $$("[data-read]").forEach((b) => b.addEventListener("click", () => { const m = DB.messages.find((x) => String(x.id) === b.dataset.read); m.read = !m.read; op("message_read", { id: m.id, read: m.read }); save(null, false); route(); }));
+      $$("[data-del]").forEach((b) => b.addEventListener("click", () => confirmBox("Delete this message?", () => { op("message_delete", { id: +b.dataset.del }); DB.messages = DB.messages.filter((x) => String(x.id) !== b.dataset.del); Store.set("messages", DB.messages); save("Message deleted", false); route(); })));
     } },
 
     settings: { title: "Settings", sub: () => "Site details, emails and data", render() {
@@ -214,16 +255,16 @@
             ${field("Admin email", inp("aEmail", adminEmail(), "email"), "full")}${field("New password", inp("aPass", "", "password", 'placeholder="Leave blank to keep"'))}${field("Confirm password", inp("aPass2", "", "password"))}
           </div><button class="btn btn--primary" id="saveA" style="margin-top:18px">Update login</button></div>
           <div class="panel"><div class="panel__head"><h3><i class="fa-solid fa-database"></i> Data</h3></div>
-            <p class="muted">Data is saved in this browser. Back it up or move it to another browser with export/import.</p>
+            <p class="muted">${API.online ? "Your data is saved in the MySQL database. Export a JSON backup any time." : "Data is saved in this browser. Back it up or move it to another browser with export/import."}</p>
             <div class="toolbar"><button class="btn btn--ghost btn--sm" id="bk"><i class="fa-solid fa-download"></i> Export backup</button><label class="btn btn--ghost btn--sm"><i class="fa-solid fa-upload"></i> Import backup<input type="file" id="imp" accept="application/json" hidden></label><button class="btn btn--soft btn--sm" id="rst" style="color:var(--accent)"><i class="fa-solid fa-rotate-left"></i> Reset demo data</button></div>
           </div>
         </div></div>`;
     }, after() {
       $("#saveS").onclick = () => { Object.assign(S(), { siteName: val("sName"), author: val("sAuthor"), tagline: val("sTag"), announcement: val("sAnn"), contactEmail: val("sContact"), formEmail: val("sForm") }); save("Settings saved"); $("#sideName").textContent = S().author; };
-      $("#saveA").onclick = () => { const p1 = $("#aPass").value, p2 = $("#aPass2").value; if (p1 && p1 !== p2) return toast("Passwords don't match", "err"); if (p1 && p1.length < 6) return toast("Use at least 6 characters", "err"); S().adminEmail = val("aEmail"); if (p1) S().adminPass = p1; save("Login updated"); };
+      $("#saveA").onclick = () => { const p1 = $("#aPass").value, p2 = $("#aPass2").value; if (p1 && p1 !== p2) return toast("Passwords don't match", "err"); if (p1 && p1.length < 6) return toast("Use at least 6 characters", "err"); S().adminEmail = val("aEmail"); if (API.online) { API.call("admin_update", { email: val("aEmail"), password: p1 }).then(() => toast("Login updated")).catch((e) => toast(esc(e.message), "err")); delete S().adminPass; Store.save(); return; } if (p1) S().adminPass = p1; save("Login updated", false); };
       $("#bk").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(DB, null, 2)], { type: "application/json" })); a.download = "patternsewer-backup-" + today() + ".json"; a.click(); };
-      $("#imp").onchange = (e) => { const f = e.target.files[0]; if (!f) return; f.text().then((t) => { try { const d = JSON.parse(t); if (!d.products || !d.tutorials) throw 0; Object.keys(d).forEach((k) => Store.set(k, d[k])); DB = Store.all(); toast("Backup imported"); route(); } catch (err) { toast("That file isn't a PatternSewer backup", "err"); } }); };
-      $("#rst").onclick = () => confirmBox("Reset everything to the original demo data? Your changes will be lost.", () => { Store.reset(); DB = Store.all(); badges(); toast("Demo data restored"); route(); });
+      $("#imp").onchange = (e) => { const f = e.target.files[0]; if (!f) return; f.text().then((t) => { try { const d = JSON.parse(t); if (!d.products || !d.tutorials) throw 0; Object.keys(d).forEach((k) => Store.set(k, d[k])); DB = Store.all(); pushContent(); toast("Backup imported"); route(); } catch (err) { toast("That file isn't a PatternSewer backup", "err"); } }); };
+      $("#rst").onclick = () => confirmBox("Reset everything to the original demo data? Your changes will be lost.", () => { if (API.online) { const keep = { customers: DB.customers, orders: DB.orders, subscribers: DB.subscribers, messages: DB.messages, revenue: DB.revenue }; Store.reset(); DB = Store.all(); Object.assign(DB, keep); Store.save(); pushContent(); toast("Demo content restored (orders & subscribers kept)"); route(); return; } Store.reset(); DB = Store.all(); badges(); toast("Demo data restored"); route(); });
     } }
   };
 
@@ -281,7 +322,8 @@
 
   /* ---------------- Router ---------------- */
   function route() {
-    if (ss.get("ps_admin") !== "1") return showLogin();
+    if (!loggedIn()) return showLogin();
+    $("#login").hidden = true; $("#app").hidden = false; $("#sideName").textContent = S().author;
     const key = (location.hash || "#overview").slice(1); const v = VIEWS[key] || VIEWS.overview;
     charts.splice(0).forEach((c) => c.destroy());
     $$(".side a[data-view]").forEach((a) => a.classList.toggle("on", a.dataset.view === (VIEWS[key] ? key : "overview")));
@@ -291,5 +333,9 @@
     document.title = v.title + " · PatternSewer Dashboard"; badges(); menu(false); scrollTo(0, 0);
   }
   addEventListener("hashchange", route);
-  route();
+  PS.boot(() => {
+    DB = Store.all();
+    $("#modeNote").innerHTML = API.online ? `<i class="fa-solid fa-database"></i> Connected to the MySQL database.` : `<i class="fa-solid fa-circle-info"></i> Demo mode — data is stored in this browser. Upload to PHP hosting with the database to save to MySQL.`;
+    route();
+  });
 })();

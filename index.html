@@ -3,11 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PatternSewer | Sew Something Beautiful, One Stitch at a Time</title>
-<meta name="description" content="Simple sewing tutorials, lovely PDF patterns and inspiration for turning fabric into something you love.">
+<title>PatternSewer | Sewing Patterns, Free PDF Patterns & Sewing Tutorials for Beginners</title>
+<meta name="description" content="Learn to sew with simple step-by-step tutorials and printable PDF sewing patterns — hair bows, scrunchies, patchwork, tote bags, kids' dresses and bow ties. Free bow pattern included.">
+<meta name="keywords" content="sewing patterns, PDF sewing patterns, free sewing patterns, sewing tutorials for beginners, how to sew, DIY sewing projects, hair bow pattern, scrunchie pattern, tote bag pattern, patchwork quilt block">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="author" content="PatternSewer">
 <meta name="theme-color" content="#5b3fd9">
-<meta property="og:title" content="PatternSewer | Sew Something Beautiful, One Stitch at a Time">
-<meta property="og:description" content="Simple sewing tutorials, lovely PDF patterns and inspiration for turning fabric into something you love.">
+<link rel="canonical" href="https://rehmikhan2334.github.io/patternsewer/">
+<meta property="og:site_name" content="PatternSewer">
+<meta property="og:type" content="website">
+<meta property="og:title" content="PatternSewer | Sewing Patterns, Free PDF Patterns & Sewing Tutorials for Beginners">
+<meta property="og:description" content="Learn to sew with simple step-by-step tutorials and printable PDF sewing patterns — hair bows, scrunchies, patchwork, tote bags, kids' dresses and bow ties. Free bow pattern included.">
+<meta property="og:url" content="https://rehmikhan2334.github.io/patternsewer/">
+<meta property="og:image" content="https://images.pexels.com/photos/5830695/pexels-photo-5830695.jpeg?auto=compress&cs=tinysrgb&w=1200">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="PatternSewer | Sewing Patterns, Free PDF Patterns & Sewing Tutorials for Beginners">
+<meta name="twitter:description" content="Learn to sew with simple step-by-step tutorials and printable PDF sewing patterns — hair bows, scrunchies, patchwork, tote bags, kids' dresses and bow ties. Free bow pattern included.">
+<meta name="twitter:image" content="https://images.pexels.com/photos/5830695/pexels-photo-5830695.jpeg?auto=compress&cs=tinysrgb&w=1200">
+<link rel="preconnect" href="https://images.pexels.com">
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -20,30 +33,14 @@
 <div id="site-header"></div>
 <main id="main">
 
-<section class="hero">
-  <div class="container hero__grid">
-    <div>
-      <span class="eyebrow reveal">A little creativity. A lot of heart.</span>
-      <h1><span class="line"><span>Sew Something</span></span><span class="line"><span><em class="hl">Beautiful,</em></span></span><span class="line"><span>One Stitch at a Time</span></span></h1>
-      <p class="hero__lead reveal">Simple tutorials, lovely patterns, and inspiration for turning fabric into something you love.</p>
-      <div class="hero__cta reveal">
-        <a href="tutorials.html" class="btn btn--primary">Start Learning <i class="fa-solid fa-arrow-right"></i></a>
-        <a href="shop.html" class="btn btn--ghost"><i class="fa-solid fa-store"></i> Browse Patterns</a>
-      </div>
-      <div class="hero__note reveal">
-        <div class="avatars"><span style="background:#ff6b6b">E</span><span style="background:#5b3fd9">S</span><span style="background:#2ec4b6">A</span><span style="background:#ffb547">H</span></div>
-        <div>Made for beginners, dreamers, and everyday makers.<br><span class="hero__heart">a little handmade happiness ♡</span></div>
-      </div>
-    </div>
-    <div class="hero__visual reveal reveal-z" aria-hidden="true">
-      <svg class="thread-path" viewBox="0 0 500 500"><path d="M20,420 C120,300 60,180 200,160 S380,260 470,60"/></svg>
-      <div class="hero__card"><div class="hero__machine"><i class="fa-solid fa-scissors"></i></div></div>
-      <span class="spool"></span>
-      <div class="float-chip float-chip--1"><i class="fa-solid fa-ribbon"></i><div>Fabric Hair Bow<small>20 min · Beginner</small></div></div>
-      <div class="float-chip float-chip--3"><i class="fa-solid fa-star"></i><div>4.9 / 5<small>from happy makers</small></div></div>
-      <div class="float-chip float-chip--2"><i class="fa-solid fa-gift"></i><div>Free PDF pattern<small>Download today</small></div></div>
-    </div>
-  </div>
+<section class="hero-slider" id="heroSlider" aria-roledescription="carousel" aria-label="Featured">
+  <div class="slide on"><div class="slide__bg" style="background-image:url('https://images.pexels.com/photos/5830695/pexels-photo-5830695.jpeg?auto=compress&cs=tinysrgb&w=1920')"></div>
+    <div class="container slide__inner"><div class="slide__content">
+      <span class="eyebrow eyebrow--light">A little creativity. A lot of heart.</span>
+      <h1 class="slide__title">Sew Something <em class="hl hl--light">Beautiful,</em> One Stitch at a Time</h1>
+      <p class="slide__text">Simple tutorials, lovely patterns, and inspiration for turning fabric into something you love.</p>
+      <div class="hero__cta"><a href="tutorials.html" class="btn btn--primary">Start Learning <i class="fa-solid fa-arrow-right"></i></a><a href="shop.html" class="btn btn--glass">Browse Patterns</a></div>
+    </div></div></div>
 </section>
 
 <div class="container">
@@ -129,7 +126,7 @@
 <div id="site-footer"></div>
 <script src="assets/js/data.js"></script>
 <script src="assets/js/app.js"></script>
-<script>PS.mount();</script>
 <script src="assets/js/pages.js"></script>
+<script>PS.boot(function () { PS.mount(); PS.runPage(); });</script>
 </body>
 </html>

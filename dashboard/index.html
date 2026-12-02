@@ -31,7 +31,7 @@
       <label for="lu">Email</label><div class="field"><i class="fa-regular fa-envelope"></i><input class="input" id="lu" type="text" autocomplete="username" required value="admin@patternsewer.com"></div>
       <label for="lp">Password</label><div class="field"><i class="fa-solid fa-lock"></i><input class="input" id="lp" type="password" required placeholder="••••••••"></div>
       <button class="btn btn--primary btn--block" style="margin-top:24px" type="submit">Sign in <i class="fa-solid fa-arrow-right"></i></button>
-      <div class="demo-cred"><i class="fa-solid fa-circle-info"></i> Demo login: <code>admin@patternsewer.com</code> / <code>admin123</code><br><small class="muted">Change the password in Settings. Data is stored in this browser.</small></div>
+      <div class="demo-cred"><i class="fa-solid fa-circle-info"></i> Default login: <code>admin@patternsewer.com</code> / <code>admin123</code><br><small class="muted" id="modeNote">Change the password in Settings.</small></div>
       <p style="margin-top:20px"><a href="../index.html" class="link-arrow"><i class="fa-solid fa-arrow-left"></i> Back to the site</a></p>
     </form>
   </div>
@@ -50,6 +50,7 @@
     <a href="#tutorials" data-view="tutorials"><i class="fa-solid fa-book-open"></i> Tutorials</a>
     <a href="#free" data-view="free"><i class="fa-solid fa-gift"></i> Free patterns</a>
     <a href="#categories" data-view="categories"><i class="fa-solid fa-shapes"></i> Categories</a>
+    <a href="#slides" data-view="slides"><i class="fa-solid fa-images"></i> Hero slider</a>
     <div class="side__label">Audience</div>
     <a href="#subscribers" data-view="subscribers"><i class="fa-solid fa-envelope-open-text"></i> Subscribers</a>
     <a href="#messages" data-view="messages"><i class="fa-solid fa-inbox"></i> Messages <span class="pill-n" id="nMsgs" hidden></span></a>
