@@ -126,6 +126,7 @@
         <div class="nav__actions">
           <button class="icon-btn" data-open-search aria-label="Search PatternSewer"><i class="fa-solid fa-magnifying-glass"></i></button>
           <button class="icon-btn" data-theme-toggle aria-label="Toggle dark mode"><i class="fa-solid fa-moon"></i></button>
+          <a class="icon-btn admin-btn" href="dashboard/index.html" aria-label="Admin dashboard" title="Admin dashboard"><i class="fa-solid fa-user-shield"></i></a>
           <a class="icon-btn cart-btn" href="cart.html" aria-label="Cart"><i class="fa-solid fa-bag-shopping"></i><span class="cart-count">0</span></a>
           <a href="free-patterns.html" class="btn btn--primary btn--sm hide-sm"><i class="fa-solid fa-gift"></i> Get Free Pattern</a>
           <button class="icon-btn burger" aria-label="Open menu" data-burger><span></span><span></span><span></span></button>
@@ -137,7 +138,7 @@
         <div class="drawer__head"><span class="logo__text">Pattern<b>Sewer</b></span><button class="icon-btn" data-burger aria-label="Close menu"><i class="fa-solid fa-xmark"></i></button></div>
         ${NAV.map(([h, l], i) => `<a href="${h}" style="--i:${i}" class="${active === h ? "active" : ""}">${l}<i class="fa-solid fa-chevron-right"></i></a>`).join("")}
         <a href="free-patterns.html" class="btn btn--primary btn--block"><i class="fa-solid fa-gift"></i> Get Free Pattern</a>
-        <a href="dashboard/index.html" class="btn btn--ghost btn--block"><i class="fa-solid fa-gauge-high"></i> Dashboard</a>
+        <a href="dashboard/index.html" class="btn btn--ghost btn--block"><i class="fa-solid fa-user-shield"></i> Admin Dashboard</a>
       </div></div>
     <div class="search-overlay" id="searchOverlay" aria-hidden="true">
       <div class="search-box">

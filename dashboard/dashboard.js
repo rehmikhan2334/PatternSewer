@@ -20,7 +20,8 @@
   function showApp() { $("#login").hidden = true; $("#app").hidden = false; $("#sideName").textContent = S().author; route(); }
   $("#loginForm").addEventListener("submit", (e) => {
     e.preventDefault();
-    if ($("#lu").value.trim().toLowerCase() === adminEmail().toLowerCase() && $("#lp").value === pass()) { ss.set("ps_admin", "1"); showApp(); toast("Welcome back, " + esc(S().author) + "!"); }
+    const u = $("#lu").value.trim().toLowerCase();
+    if ((u === adminEmail().toLowerCase() || u === "admin") && $("#lp").value.trim() === pass()) { ss.set("ps_admin", "1"); showApp(); toast("Welcome back, " + esc(S().author) + "!"); }
     else { toast("Incorrect email or password", "err"); $("#loginForm").animate([{ transform: "translateX(0)" }, { transform: "translateX(-10px)" }, { transform: "translateX(10px)" }, { transform: "translateX(0)" }], { duration: 300 }); }
   });
   $("#logout").addEventListener("click", () => { ss.del("ps_admin"); location.hash = ""; showLogin(); });

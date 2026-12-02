@@ -614,3 +614,4 @@ textarea.input { min-height: 160px; resize: vertical; }
 @media (max-width: 1360px) { .hide-sm { display: none; } }
 @media (max-width: 1180px) { .nav__links { display: none; } .burger { display: inline-flex; } }
 [hidden] { display: none !important; }
+@media (max-width: 720px) { .admin-btn { display: none; } }
