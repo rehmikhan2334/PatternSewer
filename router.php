@@ -8,8 +8,8 @@ $file = __DIR__ . $path;
 if ($path !== '/' && is_file($file)) return false;
 if (is_dir($file) && is_file(rtrim($file, '/') . '/index.php')) {
     if (substr($path, -1) !== '/') { header('Location: ' . $path . '/'); exit; }
-    $_SERVER['SCRIPT_NAME'] = rtrim($path, '/') . '/index.php';
-    require rtrim($file, '/') . '/index.php'; return true;
+    return false; // let PHP's server run that folder's index.php (dashboard, phpmyadmin)
 }
 $_SERVER['SCRIPT_NAME'] = '/index.php';
+$_SERVER['PS_REWRITE'] = '1';
 require __DIR__ . '/index.php';

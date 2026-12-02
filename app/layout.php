@@ -102,7 +102,7 @@ function layout_foot(array $opts = []): void {
   <div><strong><i class="fa-solid fa-cookie-bite"></i> A little cookie note</strong><p>We use essential cookies to keep things working and, with your OK, analytics to improve tutorials. <a href="<?= e(url('cookie-policy')) ?>">Cookie Policy</a></p></div>
   <div class="cookie__btns"><button class="btn btn--ghost btn--sm" data-cookie="essential">Essential only</button><button class="btn btn--primary btn--sm" data-cookie="all">Accept all</button></div>
 </div>
-<script>window.PS_CFG = <?= json_encode(['base' => BASE, 'api' => url('api/index.php'),
+<script>window.PS_CFG = <?= json_encode(['base' => ROUTE_BASE, 'api' => url('api/index.php'),
     'products' => array_map(fn($p) => ['slug' => $p['slug'], 'name' => $p['name'], 'price' => $p['price'], 'level' => $p['level'], 'image' => img_src($p['image']), 'category' => $p['category']], active_products())],
     JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?>;</script>
 <script src="<?= e(asset('js/site.js')) ?>" defer></script>

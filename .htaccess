@@ -1,11 +1,18 @@
-# PatternSewer — clean URLs (Apache / LiteSpeed / Hostinger)
+# PatternSewer — clean URLs (Apache / XAMPP / LiteSpeed / Hostinger)
+# Works in the web root (public_html) AND in a sub-folder
+# such as http://localhost/PatternSewer/ — no editing needed.
 Options -Indexes
 DirectoryIndex index.php
 
 <IfModule mod_rewrite.c>
   RewriteEngine On
-  # If the site lives in a sub-folder, set it here, e.g. RewriteBase /patternsewer/
-  RewriteBase /
+
+  # Tell PHP that clean URLs are available
+  RewriteRule ^ - [E=PS_REWRITE:1]
+
+  # Work out the folder the site lives in (e.g. /PatternSewer/)
+  RewriteCond %{REQUEST_URI}::$1 ^(.*?/)(.*)::\2$
+  RewriteRule ^(.*)$ - [E=PS_BASE:%1]
 
   # Never serve internal folders
   RewriteRule ^(app|database)(/|$) - [F,L]
@@ -15,8 +22,8 @@ DirectoryIndex index.php
   RewriteCond %{REQUEST_FILENAME} -d
   RewriteRule ^ - [L]
 
-  # Everything else → front controller
-  RewriteRule ^ index.php [L,QSA]
+  # Everything else → this site's front controller
+  RewriteRule ^ %{ENV:PS_BASE}index.php [L,QSA]
 </IfModule>
 
 <IfModule mod_headers.c>
@@ -27,8 +34,8 @@ DirectoryIndex index.php
 
 <IfModule mod_expires.c>
   ExpiresActive On
-  ExpiresByType text/css "access plus 1 month"
-  ExpiresByType application/javascript "access plus 1 month"
+  ExpiresByType text/css "access plus 1 week"
+  ExpiresByType application/javascript "access plus 1 week"
   ExpiresByType image/webp "access plus 6 months"
   ExpiresByType image/svg+xml "access plus 6 months"
   ExpiresByType application/pdf "access plus 1 month"

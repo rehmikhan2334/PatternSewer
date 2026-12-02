@@ -64,10 +64,12 @@ function breadcrumb(array $items): string {
 function breadcrumb_ld(array $items): array {
     $all = array_merge([['Home', url()]], $items);
     $list = [];
-    foreach ($all as $i => [$l, $u]) $list[] = ['@type' => 'ListItem', 'position' => $i + 1, 'name' => $l, 'item' => $u ? abs_url(substr($u, strlen(BASE))) : current_url()];
+    foreach ($all as $i => [$l, $u]) $list[] = ['@type' => 'ListItem', 'position' => $i + 1, 'name' => $l, 'item' => $u ? abs_url(ltrim(preg_replace('~^index\.php/?~', '', substr($u, strlen(BASE))), '/')) : current_url()];
     return ['@type' => 'BreadcrumbList', 'itemListElement' => $list];
 }
 function current_url(): string {
     $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
-    return rtrim(site_url(), '/') . '/' . ltrim(substr($path, strlen(BASE)), '/');
+    $rel = ltrim(substr($path, strlen(BASE)), '/');
+    if (strpos($rel, 'index.php') === 0) $rel = ltrim(substr($rel, 9), '/');
+    return abs_url($rel);
 }

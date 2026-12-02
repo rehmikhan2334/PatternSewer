@@ -23,7 +23,15 @@ $S = $D['settings'];
 
 /* ---------------- helpers ---------------- */
 function e($s): string { return htmlspecialchars((string)($s ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
-function url(string $path = ''): string { return BASE . ltrim($path, '/'); }
+/* Clean URLs need .htaccess (mod_rewrite). If it isn't active (e.g. XAMPP with
+   AllowOverride None) links fall back to /index.php/page, which always works. */
+define('REWRITE', (bool)(getenv('PS_REWRITE') ?: ($_SERVER['PS_REWRITE'] ?? ($_SERVER['REDIRECT_PS_REWRITE'] ?? ''))));
+define('ROUTE_BASE', REWRITE ? BASE : BASE . 'index.php/');
+function url(string $path = ''): string {
+    $path = ltrim($path, '/');
+    if ($path === '' || preg_match('~^(assets|api|dashboard|phpmyadmin)(/|$)~', $path)) return BASE . $path;
+    return ROUTE_BASE . $path;
+}
 function asset(string $path): string {
     $f = __DIR__ . '/../assets/' . $path;
     return url('assets/' . $path) . (is_file($f) ? '?v=' . filemtime($f) : '');

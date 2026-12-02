@@ -16,6 +16,8 @@
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('ps_theme')||'light'}catch(e){}</script>
 </head>
 <body class="dash">
+<?php $psRewrite = getenv('PS_REWRITE') ?: ($_SERVER['PS_REWRITE'] ?? ($_SERVER['REDIRECT_PS_REWRITE'] ?? '')); ?>
+<script>window.PS_ROUTE = <?= json_encode($psRewrite ? '../' : '../index.php/') ?>;</script>
 
 <!-- Login -->
 <section class="login" id="login" hidden>
