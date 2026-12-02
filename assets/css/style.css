@@ -694,3 +694,14 @@ html, body { overflow-x: clip; }
 .filters .btn { align-self: stretch; }
 a.pill:hover { border-color: var(--primary); color: var(--primary); }
 .flash[hidden] { display: none !important; }
+
+/* Hero: keep slide text clear of the stats cards and the slider dots */
+.hero-slider { height: clamp(680px, 88vh, 820px); }
+.slide__inner { padding-top: 40px; padding-bottom: 130px; }
+.slider__dots { left: auto; transform: none; right: max(24px, calc((100vw - 1240px) / 2 + 24px)); bottom: 96px; }
+.slide .hero__note { margin-top: 4px; }
+@media (max-width: 720px) {
+  .hero-slider { height: auto; }
+  .slide__inner { padding: 50px 18px 120px; }
+  .slider__dots { left: 50%; right: auto; transform: translateX(-50%); bottom: 80px; }
+}
