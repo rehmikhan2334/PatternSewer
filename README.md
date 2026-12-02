@@ -20,7 +20,10 @@ A modern sewing tutorials and PDF pattern shop. Every page is **rendered by PHP 
 5. Open your domain, then `/admin` → change the password in **Settings**.
 
 ### XAMPP / Laragon
-Copy the folder to `htdocs/patternsewer`, create `patternsewer_db` in phpMyAdmin and import the SQL file. In `.htaccess`, set `RewriteBase /patternsewer/`, then open `http://localhost/patternsewer/`.
+1. Copy the folder to `C:\xampp\htdocs\PatternSewer`.
+2. Start **Apache** and **MySQL** in the XAMPP Control Panel.
+3. Open `http://localhost/phpmyadmin` → **New** → create `patternsewer_db` (utf8mb4_unicode_ci) → **Import** `database/patternsewer.sql`.
+4. Open `http://localhost/PatternSewer/`. The `.htaccess` detects the folder automatically, and `api/config.php` already uses XAMPP's `root` user with an empty password.
 
 ### GitHub Codespaces / built-in PHP server
 ```bash
