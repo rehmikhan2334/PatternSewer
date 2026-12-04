@@ -27,8 +27,8 @@ window.PS_SEED = {
   },
 
   categories: [
-    { slug: "hair-bows",  name: "Hair Bows",          short: "Hair Bows",  icon: "fa-ribbon",          tone: "rose",   blurb: "Soft, gathered bows made from a little fabric and a few simple stitches." },
-    { slug: "scrunchies", name: "Scrunchies",         short: "Scrunchies", icon: "fa-circle-notch",    tone: "violet", blurb: "Turn favourite scraps into gentle hair ties you'll reach for every day." },
+    { slug: "bundle-patterns", name: "Bundle Patterns", short: "Bundle Patterns", icon: "fa-layer-group", tone: "rose", blurb: "Money-saving pattern bundles: several printable PDF sewing projects in one download, ready to fill your sewing table.", seoTitle: "Sewing Pattern Bundles — PDF Pattern Packs | PatternSewer", metaDescription: "Save with PatternSewer pattern bundles: several printable PDF sewing patterns in one download, with clear step-by-step instructions for every project.", metaKeywords: "sewing pattern bundle, PDF pattern pack, sewing pattern set, printable sewing patterns" },
+    { slug: "quilted-patterns", name: "Quilted Patterns", short: "Quilted Patterns", icon: "fa-border-all", tone: "violet", blurb: "Cosy quilted projects: padded, stitched layers for bags, cushions, blankets and gifts, with calm step-by-step guidance.", seoTitle: "Quilted Sewing Patterns & Quilting Tutorials | PatternSewer", metaDescription: "Quilted sewing patterns and tutorials from PatternSewer: cosy padded bags, cushions and blankets with easy quilting steps for every skill level.", metaKeywords: "quilted sewing pattern, quilting pattern PDF, quilted bag pattern, easy quilting tutorial" },
     { slug: "patchwork",  name: "Patchwork",          short: "Patchwork",  icon: "fa-table-cells",     tone: "gold",   blurb: "Cut, piece and press your way to blocks you'll love stitching together." },
     { slug: "women",      name: "Women's Patterns",   short: "Women's",    icon: "fa-bag-shopping",    tone: "mint",   blurb: "Everyday bags, pouches and wearables with clear, calm instructions." },
     { slug: "kids",       name: "Kids' Patterns",     short: "Kids'",      icon: "fa-child-dress",     tone: "sky",    blurb: "Comfortable little garments and accessories for growing makers to wear." },
@@ -38,7 +38,7 @@ window.PS_SEED = {
 
   tutorials: [
     {
-      slug: "fabric-hair-bow", image: "https://pattern-sewer-stitch-studio.lovable.app/__l5e/assets-v1/b9e9c7a6-4e05-4fa1-8cdd-f51ab1ccb060/sewing-project-0.webp", title: "How to Sew a Fabric Hair Bow", category: "hair-bows", level: "Beginner",
+      slug: "fabric-hair-bow", image: "https://pattern-sewer-stitch-studio.lovable.app/__l5e/assets-v1/b9e9c7a6-4e05-4fa1-8cdd-f51ab1ccb060/sewing-project-0.webp", title: "How to Sew a Fabric Hair Bow", category: "bundle-patterns", level: "Beginner",
       time: 20, read: 8, cost: "$2–$5", size: "About 4 in wide", status: "full", featured: true, views: 4820,
       excerpt: "A sweet, softly gathered bow from a little fabric and a few simple stitches.",
       intro: "This bow uses very little fabric, has a softly gathered centre and needs no stiff interfacing. You can sew it on a machine or completely by hand. Choose a stable quilting cotton — slippery satin is much harder to control for a first bow.",
@@ -75,7 +75,7 @@ window.PS_SEED = {
       ]
     },
     {
-      slug: "everyday-scrunchie", image: "https://pattern-sewer-stitch-studio.lovable.app/__l5e/assets-v1/fafbf2e9-6846-46b3-8c85-f836787d91e4/sewing-project-1.webp", title: "The Perfect Everyday Scrunchie", category: "scrunchies", level: "Beginner",
+      slug: "everyday-scrunchie", image: "https://pattern-sewer-stitch-studio.lovable.app/__l5e/assets-v1/fafbf2e9-6846-46b3-8c85-f836787d91e4/sewing-project-1.webp", title: "The Perfect Everyday Scrunchie", category: "quilted-patterns", level: "Beginner",
       time: 20, read: 6, cost: "$1–$3", size: "Adult size", status: "preview", featured: true, views: 3910,
       excerpt: "Turn fabric scraps into a soft, gentle hair accessory you'll wear every day.",
       intro: "A scrunchie is one of the most satisfying first projects: one seam, a little elastic and an instant result. This version is gentle on hair and perfect for using up favourite scraps.",
@@ -175,7 +175,7 @@ window.PS_SEED = {
       faq: [{ q: "Can I make a pre-tied version?", a: "Yes — fold a simple bow and add a neck band with hardware." }, { q: "What neck size?", a: "Measure the neck and add 1 in for comfort." }]
     },
     {
-      slug: "mini-clip-bow", image: "https://pattern-sewer-stitch-studio.lovable.app/__l5e/assets-v1/b9e9c7a6-4e05-4fa1-8cdd-f51ab1ccb060/sewing-project-0.webp", title: "Tiny Clip Bows from Scraps", category: "hair-bows", level: "Beginner",
+      slug: "mini-clip-bow", image: "https://pattern-sewer-stitch-studio.lovable.app/__l5e/assets-v1/b9e9c7a6-4e05-4fa1-8cdd-f51ab1ccb060/sewing-project-0.webp", title: "Tiny Clip Bows from Scraps", category: "bundle-patterns", level: "Beginner",
       time: 15, read: 5, cost: "Under $2", size: "About 2½ in", status: "preview", views: 1540,
       excerpt: "Pocket-size bows that turn the smallest scraps into something sweet.",
       intro: "Once you've made the full-size fabric bow, these little versions come together in minutes using the same method on a smaller rectangle.",
@@ -184,7 +184,7 @@ window.PS_SEED = {
       tips: ["Use lightweight cotton so the small bow isn't bulky."], faq: [{ q: "Safe for toddlers?", a: "Not unsupervised — small clips are a choking hazard." }]
     },
     {
-      slug: "skinny-scrunchie", image: "https://pattern-sewer-stitch-studio.lovable.app/__l5e/assets-v1/fafbf2e9-6846-46b3-8c85-f836787d91e4/sewing-project-1.webp", title: "A Skinny Scrunchie for Everyday Ponytails", category: "scrunchies", level: "Beginner",
+      slug: "skinny-scrunchie", image: "https://pattern-sewer-stitch-studio.lovable.app/__l5e/assets-v1/fafbf2e9-6846-46b3-8c85-f836787d91e4/sewing-project-1.webp", title: "A Skinny Scrunchie for Everyday Ponytails", category: "quilted-patterns", level: "Beginner",
       time: 15, read: 4, cost: "Under $2", size: "Slim, adult", status: "preview", views: 1320,
       excerpt: "A slimmer scrunchie that holds a ponytail firmly without bulk.",
       intro: "Narrower than the classic, this scrunchie is great for workouts and fine hair.",
@@ -240,10 +240,10 @@ window.PS_SEED = {
   ],
 
   products: [
-    { slug: "scrunchie-set", image: "https://pattern-sewer-stitch-studio.lovable.app/__l5e/assets-v1/fafbf2e9-6846-46b3-8c85-f836787d91e4/sewing-project-1.webp", name: "Everyday Scrunchie Set", category: "scrunchies", level: "Beginner", price: 5, pages: 8, featured: 1, active: true, sales: 142,
+    { slug: "scrunchie-set", image: "https://pattern-sewer-stitch-studio.lovable.app/__l5e/assets-v1/fafbf2e9-6846-46b3-8c85-f836787d91e4/sewing-project-1.webp", name: "Everyday Scrunchie Set", category: "quilted-patterns", level: "Beginner", price: 5, pages: 8, featured: 1, active: true, sales: 142,
       tagline: "A thoughtful little PDF pattern.", description: "A relaxed making project built on clear measurements and careful finishing — three widths, from skinny to statement.",
       included: ["Three widths: skinny, classic and statement", "8 pages of instructions and pattern information", "PDF files formatted for A4 and US Letter", "Print-at-home test square and assembly notes", "Materials list, seam allowances and step-by-step guidance"] },
-    { slug: "bow-pattern-pack", image: "https://pattern-sewer-stitch-studio.lovable.app/__l5e/assets-v1/b9e9c7a6-4e05-4fa1-8cdd-f51ab1ccb060/sewing-project-0.webp", name: "Little Bow Pattern Pack", category: "hair-bows", level: "Beginner", price: 6, pages: 10, featured: 2, active: true, sales: 118,
+    { slug: "bow-pattern-pack", image: "https://pattern-sewer-stitch-studio.lovable.app/__l5e/assets-v1/b9e9c7a6-4e05-4fa1-8cdd-f51ab1ccb060/sewing-project-0.webp", name: "Little Bow Pattern Pack", category: "bundle-patterns", level: "Beginner", price: 6, pages: 10, featured: 2, active: true, sales: 118,
       tagline: "Three bows, one lovely afternoon.", description: "Mini, classic and statement bows with full-size cutting guides and a clear pleating diagram.",
       included: ["Mini, classic and statement bow templates", "10 pages of illustrated instructions", "A4 and US Letter PDFs", "1 in test square", "Hardware and safety notes"] },
     { slug: "patchwork-quilt-block", image: "https://pattern-sewer-stitch-studio.lovable.app/__l5e/assets-v1/b363e513-22cc-4d80-8c9a-dd9c457beffd/sewing-project-2.webp", name: "Heirloom Patchwork Block", category: "patchwork", level: "Intermediate", price: 8, pages: 14, featured: 3, active: true, sales: 87,
@@ -261,9 +261,9 @@ window.PS_SEED = {
   ],
 
   freePatterns: [
-    { slug: "fabric-hair-bow", name: "The Fabric Hair Bow", category: "hair-bows", status: "free", file: "assets/pdf/fabric-hair-bow-cutting-guide.pdf", downloads: 1268,
+    { slug: "fabric-hair-bow", name: "The Fabric Hair Bow", category: "bundle-patterns", status: "free", file: "assets/pdf/fabric-hair-bow-cutting-guide.pdf", downloads: 1268,
       description: "Measured cutting guide, seam allowance notes and beginner-friendly instructions." },
-    { slug: "everyday-scrunchie", name: "Everyday Scrunchie", category: "scrunchies", status: "soon", file: "", downloads: 0,
+    { slug: "everyday-scrunchie", name: "Everyday Scrunchie", category: "quilted-patterns", status: "soon", file: "", downloads: 0,
       description: "Pattern in progress. Read the project preview in the meantime." },
     { slug: "simple-nine-patch", name: "A Simple Nine-Patch", category: "patchwork", status: "soon", file: "", downloads: 0,
       description: "Pattern in progress. Read the project preview in the meantime." }

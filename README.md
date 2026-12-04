@@ -41,7 +41,7 @@ bash tools/download-images.sh
 This saves every image into `assets/img/remote/`, and the site then uses those copies automatically.
 
 ## 🔗 Clean URLs
-`/` · `/tutorials` · `/tutorials/fabric-hair-bow` · `/shop` · `/shop/scrunchie-set` · `/category/hair-bows` · `/free-patterns` · `/supplies` · `/about` · `/contact` · `/search?q=` · `/sitemap` · `/privacy-policy` (and the other 7 policies) · `/cart` · `/checkout` · `/sitemap.xml` · `/robots.txt` · `/admin`
+`/` · `/tutorials` · `/tutorials/fabric-hair-bow` · `/shop` · `/shop/scrunchie-set` · `/category/bundle-patterns` · `/free-patterns` · `/supplies` · `/about` · `/contact` · `/search?q=` · `/sitemap` · `/privacy-policy` (and the other 7 policies) · `/cart` · `/checkout` · `/sitemap.xml` · `/robots.txt` · `/admin`
 Old `.html` links redirect with a 301.
 
 ## 🔎 SEO (server-side)

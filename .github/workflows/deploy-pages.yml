@@ -101,6 +101,10 @@ jobs:
             printf '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=%s"><a href="%s">Download</a>\n' "$to" "$to" > "site/download/$slug.html"
             echo "download page: $slug -> $to"
           done
+          # Old category links (categories were renamed) → new pages
+          for pair in hair-bows:bundle-patterns scrunchies:quilted-patterns; do
+            printf '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=%s/category/%s"><link rel="canonical" href="%s/category/%s">\n' "$BASE_URL" "${pair#*:}" "$BASE_URL" "${pair#*:}" > "site/category/${pair%%:*}.html"
+          done
           touch site/.nojekyll
           echo "Pages saved:"; find site -name '*.html' | wc -l
           find site -name '*.html' | sort | head -60

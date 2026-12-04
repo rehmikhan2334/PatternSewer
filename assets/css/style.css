@@ -707,3 +707,15 @@ a.pill:hover { border-color: var(--primary); color: var(--primary); }
 }
 /* Editable header/footer menus (Dashboard → Settings) */
 .drawer__menu, .footer__menu { display: contents; }
+/* Header dropdown menus (Dashboard → Header & Footer) */
+.nav__dd { position: relative; display: flex; align-items: center; }
+.nav__dd > a i { font-size: 10px; margin-left: 4px; transition: transform .25s; }
+.nav__dd:hover > a i, .nav__dd:focus-within > a i { transform: rotate(180deg); }
+.nav__dd-menu { position: absolute; top: calc(100% + 6px); left: 0; min-width: 220px; padding: 8px; display: flex; flex-direction: column; gap: 2px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow-lg);
+  opacity: 0; visibility: hidden; transform: translateY(8px); transition: opacity .2s, transform .2s, visibility .2s; z-index: 60; }
+.nav__dd::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 10px; }
+.nav__dd:hover .nav__dd-menu, .nav__dd:focus-within .nav__dd-menu { opacity: 1; visibility: visible; transform: none; }
+.nav__links .nav__dd-menu a { border-radius: 10px; padding: 10px 14px; color: var(--text); }
+.nav__links .nav__dd-menu a:hover { background: var(--bg-2); color: var(--primary); }
+.drawer__menu > a.drawer__sub { padding-left: 34px; font-weight: 500; font-size: 15px; color: var(--muted); }

@@ -66,7 +66,7 @@ layout_head(['page' => 'home', 'image' => $hero, 'preload' => $hero, 'jsonld' =>
         <div class="hero__cta" style="margin:0"><a href="<?= e(url('free-patterns')) ?>" class="btn btn--primary">Explore Free Patterns <i class="fa-solid fa-gift"></i></a>
           <?php if ($free): ?><a href="<?= e(url('download/' . $free['slug'])) ?>" class="btn btn--white" rel="nofollow"><i class="fa-solid fa-download"></i> Quick download</a><?php endif; ?></div>
       </div>
-      <div class="promo__art"><?= art(['slug' => 'fabric-hair-bow', 'category' => 'hair-bows', 'title' => 'Free fabric bow pattern', 'image' => (find_by($D['tutorials'], 'slug', 'fabric-hair-bow')['image'] ?? '')]) ?></div>
+      <div class="promo__art"><?= art(['slug' => 'fabric-hair-bow', 'category' => 'bundle-patterns', 'title' => 'Free fabric bow pattern', 'image' => (find_by($D['tutorials'], 'slug', 'fabric-hair-bow')['image'] ?? '')]) ?></div>
     </div>
   </div>
 </section>

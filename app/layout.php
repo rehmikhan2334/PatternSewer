@@ -40,7 +40,10 @@ function layout_head(array $seo, string $page, string $active = ''): void {
   <div class="container nav__inner">
     <a href="<?= e(url()) ?>" class="logo" aria-label="<?= e($S['siteName']) ?> home"><?= logo_inner() ?></a>
     <nav class="nav__links" aria-label="Main" data-menu="headerMenu">
-      <?php foreach (menu_items('headerMenu') as [$l, $h, $path]): ?><a href="<?= e(href($h)) ?>" class="<?= $active === $path ? 'active' : '' ?>"<?= $active === $path ? ' aria-current="page"' : '' ?>><?= e($l) ?></a><?php endforeach; ?>
+      <?php foreach (menu_items('headerMenu') as [$l, $h, $path, $kids]): $on = $active === $path || in_array($active, array_column($kids, 2), true); ?>
+      <?php if ($kids): ?><div class="nav__dd"><a href="<?= e(href($h)) ?>" class="<?= $on ? 'active' : '' ?>" aria-haspopup="true"><?= e($l) ?> <i class="fa-solid fa-chevron-down"></i></a><div class="nav__dd-menu"><?php foreach ($kids as [$cl, $ch]): ?><a href="<?= e(href($ch)) ?>"><?= e($cl) ?></a><?php endforeach; ?></div></div>
+      <?php else: ?><a href="<?= e(href($h)) ?>" class="<?= $on ? 'active' : '' ?>"<?= $on ? ' aria-current="page"' : '' ?>><?= e($l) ?></a><?php endif; ?>
+      <?php endforeach; ?>
     </nav>
     <div class="nav__actions">
       <button class="icon-btn" data-open-search aria-label="Search PatternSewer"><i class="fa-solid fa-magnifying-glass"></i></button>
@@ -55,7 +58,7 @@ function layout_head(array $seo, string $page, string $active = ''): void {
 <div class="drawer" id="drawer" aria-hidden="true">
   <div class="drawer__panel">
     <div class="drawer__head"><?= logo_text() ?><button class="icon-btn" data-burger aria-label="Close menu"><i class="fa-solid fa-xmark"></i></button></div>
-    <div class="drawer__menu" data-menu="headerMenu" data-menu-style="drawer"><?php foreach (menu_items('headerMenu') as $i => [$l, $h, $path]): ?><a href="<?= e(href($h)) ?>" style="--i:<?= $i ?>" class="<?= $active === $path ? 'active' : '' ?>"><?= e($l) ?><i class="fa-solid fa-chevron-right"></i></a><?php endforeach; ?></div>
+    <div class="drawer__menu" data-menu="headerMenu" data-menu-style="drawer"><?php $i = 0; foreach (menu_items('headerMenu') as [$l, $h, $path, $kids]): ?><a href="<?= e(href($h)) ?>" style="--i:<?= $i++ ?>" class="<?= $active === $path ? 'active' : '' ?>"><?= e($l) ?><i class="fa-solid fa-chevron-right"></i></a><?php foreach ($kids as [$cl, $ch]): ?><a href="<?= e(href($ch)) ?>" style="--i:<?= $i++ ?>" class="drawer__sub"><?= e($cl) ?><i class="fa-solid fa-chevron-right"></i></a><?php endforeach; endforeach; ?></div>
     <?php if (opt('headerCtaLabel') !== '-'): ?><a href="<?= e(href(opt('headerCtaUrl'))) ?>" class="btn btn--primary btn--block" data-s-href="headerCtaUrl"><i class="fa-solid fa-gift"></i> <span data-s="headerCtaLabel"><?= e(opt('headerCtaLabel')) ?></span></a><?php endif; ?>
     <a href="<?= e(url('admin')) ?>" class="btn btn--ghost btn--block" rel="nofollow"><i class="fa-solid fa-user-shield"></i> Admin Dashboard</a>
   </div>
@@ -94,7 +97,7 @@ function layout_foot(array $opts = []): void {
       <div class="socials"><?php foreach ($social as $k => $i): ?><a href="<?= e($S[$k] ?: '#') ?>" aria-label="<?= ucfirst($k) ?>" rel="noopener" target="_blank"><i class="fa-brands <?= $i ?>"></i></a><?php endforeach; ?></div>
     </div>
     <div><h4 data-s="footerCatTitle"><?= e(opt('footerCatTitle')) ?></h4><?php foreach ($D['categories'] as $c): ?><a href="<?= e(url('category/' . $c['slug'])) ?>" data-cat="<?= e($c['slug']) ?>" data-cat-field="name"><?= e($c['name']) ?></a><?php endforeach; ?></div>
-    <div><h4 data-s="footerMenuTitle"><?= e(opt('footerMenuTitle')) ?></h4><div class="footer__menu" data-menu="footerMenu"><?php foreach (menu_items('footerMenu') as [$l, $h]): ?><a href="<?= e(href($h)) ?>"><?= e($l) ?></a><?php endforeach; ?></div><button class="linklike" data-cookie-settings>Cookie settings</button></div>
+    <div><h4 data-s="footerMenuTitle"><?= e(opt('footerMenuTitle')) ?></h4><div class="footer__menu" data-menu="footerMenu"><?php foreach (menu_flat('footerMenu') as [$l, $h]): ?><a href="<?= e(href($h)) ?>"><?= e($l) ?></a><?php endforeach; ?></div><button class="linklike" data-cookie-settings>Cookie settings</button></div>
     <div><h4 data-s="footerPolicyTitle"><?= e(opt('footerPolicyTitle')) ?></h4><?php foreach ($D['policies'] as $p): ?><a href="<?= e(url($p['slug'])) ?>"><?= e($p['title']) ?></a><?php endforeach; ?></div>
   </div>
   <div class="container footer__nl"><div><h4 data-s="footerNlTitle"><?= e(opt('footerNlTitle')) ?></h4><p data-s="footerNlText"><?= e(opt('footerNlText')) ?></p></div><?= newsletter('Footer', true) ?></div>

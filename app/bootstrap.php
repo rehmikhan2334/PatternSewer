@@ -116,16 +116,26 @@ function opt(string $key): string {
     $v = trim((string)($S[$key] ?? ''));
     return $v !== '' ? $v : (string)(layout_defaults()[$key] ?? '');
 }
-/* "Label | url" lines → [[label, url, path]] */
+/* "Label | url" lines → [[label, url, path, children]]
+   A line starting with "-" is a dropdown item under the link above it. */
 function menu_items(string $key): array {
     $out = [];
     foreach (preg_split('/\r\n|\r|\n/', opt($key)) as $line) {
         if (trim($line) === '') continue;
+        $child = (bool)preg_match('/^\s*-\s*/', $line);
+        $line = preg_replace('/^\s*-\s*/', '', $line);
         [$label, $link] = array_map('trim', array_pad(explode('|', $line, 2), 2, ''));
         if ($label === '') continue;
-        $out[] = [$label, $link === '' ? '/' : $link, trim(preg_replace('/\.html$/', '', $link), '/')];
+        $item = [$label, $link === '' ? '#' : $link, trim(preg_replace('/\.html$/', '', $link), '/'), []];
+        if ($child && $out) $out[count($out) - 1][3][] = $item; else $out[] = $item;
     }
     return $out;
+}
+/* Same menu as a flat list (footer, sitemap) */
+function menu_flat(string $key): array {
+    $flat = [];
+    foreach (menu_items($key) as $m) { if ($m[1] !== '#') $flat[] = $m; foreach ($m[3] as $c) $flat[] = $c; }
+    return $flat;
 }
 
 require __DIR__ . '/partials.php';

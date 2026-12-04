@@ -35,7 +35,10 @@
     const st = db.settings || {};
     const has = (k) => st[k] !== undefined && String(st[k]).trim() !== "";
     const link = (u) => { u = String(u || "").trim(); if (/^(https?:|mailto:|tel:|#)/.test(u)) return u; return url(u.replace(/\.html$/, "")); };
-    const items = (txt) => String(txt).split(/\r?\n/).map((l) => l.split("|")).filter((x) => x[0].trim()).map(([l, u]) => [l.trim(), (u || "/").trim()]);
+    /* "Label | url" lines; a line starting with "-" is a dropdown item of the link above */
+    const items = (txt) => { const out = []; String(txt).split(/\r?\n/).forEach((line) => { if (!line.trim()) return;
+      const child = /^\s*-/.test(line); const [l, u] = line.replace(/^\s*-\s*/, "").split("|"); if (!l || !l.trim()) return;
+      const it = { l: l.trim(), u: (u || "#").trim(), kids: [] }; if (child && out.length) out[out.length - 1].kids.push(it); else out.push(it); }); return out; };
     const here = location.pathname.replace(/\/$/, "");
     /* Category renamed in the dashboard → replace the old name everywhere on the page
        (cards, menus, dropdowns, chips, breadcrumbs, labels, headings, page title) */
@@ -61,9 +64,17 @@
     if (has("headerCtaLabel") && st.headerCtaLabel.trim() === "-") $$("[data-s-href='headerCtaUrl']").forEach((el) => el.remove());
     $$("[data-menu]").forEach((box) => {
       const k = box.dataset.menu; if (!has(k)) return;
-      const drawer = box.dataset.menuStyle === "drawer";
-      box.innerHTML = items(st[k]).map(([l, u], i) => { const h = link(u); const on = h.replace(/\/$/, "") === here;
-        return `<a href="${esc(h)}"${drawer ? ` style="--i:${i}"` : ""} class="${on ? "active" : ""}">${esc(l)}${drawer ? '<i class="fa-solid fa-chevron-right"></i>' : ""}</a>`; }).join("");
+      const style = box.dataset.menuStyle || (k === "headerMenu" ? "nav" : "list");
+      const on = (u) => link(u).replace(/\/$/, "") === here;
+      const a = (it, cls, extra = "") => `<a href="${esc(link(it.u))}" class="${cls}${on(it.u) ? " active" : ""}"${extra}>${esc(it.l)}${style === "drawer" ? '<i class="fa-solid fa-chevron-right"></i>' : ""}</a>`;
+      let i = 0;
+      box.innerHTML = items(st[k]).map((it) => {
+        if (style === "nav") return it.kids.length
+          ? `<div class="nav__dd"><a href="${esc(link(it.u))}" class="${on(it.u) || it.kids.some((c) => on(c.u)) ? "active" : ""}" aria-haspopup="true">${esc(it.l)} <i class="fa-solid fa-chevron-down"></i></a><div class="nav__dd-menu">${it.kids.map((c) => a(c, "")).join("")}</div></div>`
+          : a(it, "");
+        if (style === "drawer") return a(it, "", ` style="--i:${i++}"`) + it.kids.map((c) => a(c, "drawer__sub", ` style="--i:${i++}"`)).join("");
+        return (it.u !== "#" ? a(it, "") : "") + it.kids.map((c) => a(c, "")).join("");
+      }).join("");
     });
   })();
   const fl = $(".flash"); if (fl) setTimeout(() => toast(esc(fl.textContent), fl.dataset.flash), 300);

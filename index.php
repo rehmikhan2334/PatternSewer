@@ -35,6 +35,7 @@ if (preg_match('~^(index|tutorials|shop|free-patterns|supplies|about|contact|sea
     header('Location: ' . url(rtrim($to, '/')) . $qs, true, 301); exit;
 }
 
+const OLD_CATEGORY_SLUGS = ['hair-bows' => 'bundle-patterns', 'scrunchies' => 'quilted-patterns'];
 $first = $seg[0] ?? '';
 $policySlugs = array_column($D['policies'], 'slug');
 
@@ -44,6 +45,8 @@ switch (true) {
     case $first === 'tutorials':                 render('tutorial', ['slug' => $seg[1]]); break;
     case $first === 'shop' && !isset($seg[1]):   render('shop'); break;
     case $first === 'shop':                      render('product', ['slug' => $seg[1]]); break;
+    case $first === 'category' && isset($seg[1]) && isset(OLD_CATEGORY_SLUGS[$seg[1]]):   // renamed categories keep their old links working
+        header('Location: ' . url('category/' . OLD_CATEGORY_SLUGS[$seg[1]]), true, 301); exit;
     case $first === 'category' && isset($seg[1]): render('category', ['slug' => $seg[1]]); break;
     case in_array($first, ['free-patterns', 'supplies', 'about', 'contact', 'search', 'sitemap', 'cart', 'checkout'], true) && count($seg) === 1:
         render($first); break;

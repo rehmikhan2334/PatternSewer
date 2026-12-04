@@ -46,6 +46,43 @@
   const op = (action, data) => (API.online ? API.call(action, data).catch((e) => toast(esc(e.message), "err")) : Promise.resolve());
   const loggedIn = () => (API.online ? !!API.admin : ss.get("ps_admin") === "1");
 
+  /* ---------------- Header & footer menu builder ---------------- */
+  const ICONS = ["fa-scissors", "fa-heart", "fa-star", "fa-ribbon", "fa-shirt", "fa-socks", "fa-gift", "fa-leaf", "fa-feather", "fa-crown", "fa-store", "fa-palette", "fa-gem", "fa-sun", "fa-moon", "fa-paw", "fa-bag-shopping", "fa-house"];
+  /* every page the admin can link to */
+  const pageOpts = () => [["/", "Home"], ["tutorials", "Tutorials"], ["free-patterns", "Free Patterns"], ["shop", "Shop"], ["supplies", "Supplies We Love"],
+    ["about", "About"], ["contact", "Contact"], ["sitemap", "Site map"], ["search", "Search"], ["cart", "Your bag"]]
+    .concat(DB.categories.map((c) => ["category/" + c.slug, "Category · " + c.name]))
+    .concat(DB.products.map((p) => ["shop/" + p.slug, "Pattern · " + p.name]))
+    .concat(DB.tutorials.map((t) => ["tutorials/" + t.slug, "Tutorial · " + t.title]))
+    .concat(DB.policies.map((p) => [p.slug, "Policy · " + p.title]))
+    .concat([["#", "No link (dropdown title only)"], ["custom", "Custom link…"]]);
+  const known = (u) => pageOpts().some(([v]) => v === u);
+  function linkPicker(id, u) {
+    const isCustom = !known(u);
+    return `<div class="lp" id="${id}">${sel(id + "P", pageOpts(), isCustom ? "custom" : u).replace('class="select input"', 'class="select input mb__page"')}<input class="input mb__custom" placeholder="https://… or page path" value="${esc(isCustom ? u : "")}" ${isCustom ? "" : "hidden"}></div>`;
+  }
+  function bindPicker(id) { const box = $("#" + id); box.querySelector(".mb__page").addEventListener("change", (e) => (box.querySelector(".mb__custom").hidden = e.target.value !== "custom")); }
+  const pickerVal = (box) => { const p = box.querySelector(".mb__page").value; return p === "custom" ? box.querySelector(".mb__custom").value.trim() || "#" : p; };
+  function menuParse(txt) {
+    const out = [];
+    String(txt || "").split(/\r?\n/).forEach((line) => { if (!line.trim()) return; const child = /^\s*-/.test(line);
+      const [l, u] = line.replace(/^\s*-\s*/, "").split("|"); if (!l || !l.trim()) return;
+      const it = { l: l.trim(), u: (u || "#").trim(), kids: [] }; if (child && out.length) out[out.length - 1].kids.push(it); else out.push(it); });
+    return out;
+  }
+  const menuText = (list) => list.filter((it) => it.l).map((it) => `${it.l} | ${it.u}` + it.kids.filter((c) => c.l).map((c) => `\n- ${c.l} | ${c.u}`).join("")).join("\n");
+  function menuRow(it, i, k, dropdowns) {
+    const isCustom = !known(it.u);
+    return `<div class="mb__row${k === "" ? "" : " mb__row--sub"}" data-i="${i}" data-k="${k}">
+      ${k === "" ? "" : '<i class="fa-solid fa-turn-up fa-rotate-90 mb__arrow"></i>'}
+      <input class="input mb__label" value="${esc(it.l)}" placeholder="Link text" aria-label="Link text">
+      <div class="lp">${sel("", pageOpts(), isCustom ? "custom" : it.u).replace('id=""', "").replace('class="select input"', 'class="select input mb__page"')}<input class="input mb__custom" placeholder="https://… or page path" value="${esc(isCustom ? it.u : "")}" ${isCustom ? "" : "hidden"}></div>
+      <div class="mb__btns"><button type="button" data-act="up" title="Move up"><i class="fa-solid fa-arrow-up"></i></button><button type="button" data-act="down" title="Move down"><i class="fa-solid fa-arrow-down"></i></button>
+      ${dropdowns && k === "" ? '<button type="button" data-act="sub" title="Add dropdown item" class="mb__sub"><i class="fa-solid fa-plus"></i> Dropdown item</button>' : ""}
+      <button type="button" data-act="del" title="Remove" class="mb__del"><i class="fa-regular fa-trash-can"></i></button></div></div>`;
+  }
+  const menuRows = (list, dropdowns) => list.length ? list.map((it, i) => menuRow(it, i, "", dropdowns) + it.kids.map((c, k) => menuRow(c, i, k, dropdowns)).join("")).join("") : '<p class="muted">No links yet.</p>';
+
   /* ---------------- Auth ---------------- */
   function showLogin() { $("#app").hidden = true; $("#login").hidden = false; $("#lsP").textContent = DB.products.length; $("#lsT").textContent = DB.tutorials.length; $("#lsO").textContent = DB.orders.length; }
   function showApp() { $("#login").hidden = true; $("#app").hidden = false; $("#sideName").textContent = S().author; route(); }
@@ -290,6 +327,54 @@
       $$("[data-del]").forEach((b) => b.addEventListener("click", () => confirmBox("Delete this message?", () => { op("message_delete", { id: +b.dataset.del }); DB.messages = DB.messages.filter((x) => String(x.id) !== b.dataset.del); Store.set("messages", DB.messages); save("Message deleted", false); route(); })));
     } },
 
+    layout: { title: "Header & Footer", sub: () => "Logo, menus, dropdowns, button and footer text — shown on every page", render() {
+      const menuHelp = `<span class="hint">Pick a page for each link or choose <b>Custom link</b>. Use <b>+ Dropdown item</b> to add a sub-menu under a header link. Drag order with the arrows.</span>`;
+      return `<div class="settings-grid">
+        <div class="panel"><div class="panel__head"><h3><i class="fa-solid fa-window-maximize"></i> Header</h3></div><div class="form-grid">
+          ${field("Logo text (first part)", inp("hL1", sv("logoText1")))}${field("Logo text (bold part)", inp("hL2", sv("logoText2")))}
+          ${field("Logo icon", sel("hIcon", ICONS.map((i) => [i, i.replace("fa-", "").replace(/-/g, " ")]).concat(ICONS.includes(sv("logoIcon")) ? [] : [[sv("logoIcon"), sv("logoIcon")]]), sv("logoIcon")) + `<span class="hint">Preview: <i class="fa-solid ${esc(sv("logoIcon"))}" id="iconPrev"></i></span>`, "full")}
+          ${field("Button text", inp("hCta", sv("headerCtaLabel")) + `<span class="hint">Type <code>-</code> to hide the button.</span>`)}${field("Button link", linkPicker("hCtaU", sv("headerCtaUrl")))}
+          <div class="full"><label>Header menu</label><div class="mb" id="mbHeader"></div>
+            <div class="toolbar" style="margin-top:10px"><button class="btn btn--ghost btn--sm" data-add="mbHeader"><i class="fa-solid fa-plus"></i> Add menu link</button></div>${menuHelp}</div>
+        </div><button class="btn btn--primary" id="saveH" style="margin-top:18px"><i class="fa-solid fa-floppy-disk"></i> Save header</button></div>
+        <div class="panel"><div class="panel__head"><h3><i class="fa-solid fa-table-columns"></i> Footer</h3></div><div class="form-grid">
+          ${field("About text (under the logo)", area("fAbout", sv("footerAbout")), "full")}
+          ${field("Column 1 title (categories)", inp("fCatT", sv("footerCatTitle")))}${field("Column 3 title (policies)", inp("fPolT", sv("footerPolicyTitle")))}
+          ${field("Column 2 title", inp("fMenuT", sv("footerMenuTitle")), "full")}
+          <div class="full"><label>Column 2 links</label><div class="mb" id="mbFooter"></div>
+            <div class="toolbar" style="margin-top:10px"><button class="btn btn--ghost btn--sm" data-add="mbFooter"><i class="fa-solid fa-plus"></i> Add link</button></div></div>
+          ${field("Newsletter band title", inp("fBandT", sv("nlBandTitle")), "full")}${field("Newsletter band text", inp("fBandX", sv("nlBandText")), "full")}
+          ${field("Footer newsletter title", inp("fNlT", sv("footerNlTitle")))}${field("Footer newsletter text", inp("fNlX", sv("footerNlText")))}
+          ${field("Bottom note", inp("fNote", sv("footerNote")), "full")}${field("Copyright line (after © year + site name)", inp("fCopy", sv("footerCopyright")), "full")}
+        </div><button class="btn btn--primary" id="saveF" style="margin-top:18px"><i class="fa-solid fa-floppy-disk"></i> Save footer</button></div>
+        </div>`;
+    }, after() {
+      const mb = { mbHeader: menuParse(sv("headerMenu")), mbFooter: menuParse(sv("footerMenu")) };
+      const draw = (id) => { $("#" + id).innerHTML = menuRows(mb[id], id === "mbHeader"); };
+      draw("mbHeader"); draw("mbFooter");
+      bindPicker("hCtaU");
+      $("#hIcon").onchange = () => ($("#iconPrev").className = "fa-solid " + val("hIcon"));
+      /* read every row back into the list before any change, so typing is never lost */
+      const sync = (id) => { $$(`#${id} .mb__row`).forEach((r) => { const it = r.dataset.k === "" ? mb[id][+r.dataset.i] : mb[id][+r.dataset.i].kids[+r.dataset.k];
+        it.l = r.querySelector(".mb__label").value.trim(); it.u = pickerVal(r); }); };
+      ["mbHeader", "mbFooter"].forEach((id) => {
+        $("#" + id).addEventListener("change", (e) => { if (e.target.classList.contains("mb__page")) { const r = e.target.closest(".mb__row"); r.querySelector(".mb__custom").hidden = e.target.value !== "custom"; } });
+        $("#" + id).addEventListener("click", (e) => {
+          const b = e.target.closest("button[data-act]"); if (!b) return; sync(id);
+          const r = b.closest(".mb__row"), i = +r.dataset.i, k = r.dataset.k, list = k === "" ? mb[id] : mb[id][i].kids, at = k === "" ? i : +k;
+          if (b.dataset.act === "del") list.splice(at, 1);
+          if (b.dataset.act === "up" && at > 0) [list[at - 1], list[at]] = [list[at], list[at - 1]];
+          if (b.dataset.act === "down" && at < list.length - 1) [list[at + 1], list[at]] = [list[at], list[at + 1]];
+          if (b.dataset.act === "sub") mb[id][i].kids.push({ l: "New item", u: "/", kids: [] });
+          draw(id);
+        });
+      });
+      $$("[data-add]").forEach((b) => b.addEventListener("click", () => { const id = b.dataset.add; sync(id); mb[id].push({ l: "New link", u: "/", kids: [] }); draw(id);
+        const rows = $$(`#${id} .mb__row`); const last = rows[rows.length - 1]; last && last.querySelector(".mb__label").select(); }));
+      $("#saveH").onclick = () => { sync("mbHeader"); Object.assign(S(), { logoText1: val("hL1"), logoText2: val("hL2"), logoIcon: val("hIcon"), headerMenu: menuText(mb.mbHeader), headerCtaLabel: val("hCta"), headerCtaUrl: pickerVal($("#hCtaU").closest(".lp")) }); save("Header saved — it shows on every page"); };
+      $("#saveF").onclick = () => { sync("mbFooter"); Object.assign(S(), { footerAbout: val("fAbout"), footerCatTitle: val("fCatT"), footerPolicyTitle: val("fPolT"), footerMenuTitle: val("fMenuT"), footerMenu: menuText(mb.mbFooter), nlBandTitle: val("fBandT"), nlBandText: val("fBandX"), footerNlTitle: val("fNlT"), footerNlText: val("fNlX"), footerNote: val("fNote"), footerCopyright: val("fCopy") }); save("Footer saved — it shows on every page"); };
+    } },
+
     settings: { title: "Settings", sub: () => "Site details, emails and data", render() {
       const s = S();
       return `<div class="settings-grid">
@@ -308,26 +393,8 @@
             <div class="toolbar"><button class="btn btn--ghost btn--sm" id="bk"><i class="fa-solid fa-download"></i> Export backup</button><label class="btn btn--ghost btn--sm"><i class="fa-solid fa-upload"></i> Import backup<input type="file" id="imp" accept="application/json" hidden></label><button class="btn btn--soft btn--sm" id="rst" style="color:var(--accent)"><i class="fa-solid fa-rotate-left"></i> Reset demo data</button></div>
           </div>
         </div></div>
-        <div class="settings-grid" style="margin-top:20px">
-        <div class="panel"><div class="panel__head"><h3><i class="fa-solid fa-window-maximize"></i> Header</h3><span class="muted" style="font-size:14px">Logo, menu and button at the top of every page</span></div><div class="form-grid">
-          ${field("Logo text (first part)", inp("hL1", sv("logoText1")))}${field("Logo text (bold part)", inp("hL2", sv("logoText2")))}
-          ${field("Logo icon (Font Awesome class)", inp("hIcon", sv("logoIcon")) + `<span class="hint">e.g. fa-scissors, fa-heart, fa-star</span>`, "full")}
-          ${field("Menu links", area("hMenu", sv("headerMenu")) + `<span class="hint">One link per line: <code>Label | page</code> — e.g. <code>Shop | shop</code>, <code>Home | /</code> or a full <code>https://</code> link.</span>`, "full")}
-          ${field("Button text", inp("hCta", sv("headerCtaLabel")) + `<span class="hint">Type <code>-</code> to hide the button.</span>`)}${field("Button link", inp("hCtaU", sv("headerCtaUrl")))}
-        </div><button class="btn btn--primary" id="saveH" style="margin-top:18px"><i class="fa-solid fa-floppy-disk"></i> Save header</button></div>
-        <div class="panel"><div class="panel__head"><h3><i class="fa-solid fa-table-columns"></i> Footer</h3><span class="muted" style="font-size:14px">Text, columns and links at the bottom of every page</span></div><div class="form-grid">
-          ${field("About text (under the logo)", area("fAbout", sv("footerAbout")), "full")}
-          ${field("Column 1 title (categories)", inp("fCatT", sv("footerCatTitle")))}${field("Column 3 title (policies)", inp("fPolT", sv("footerPolicyTitle")))}
-          ${field("Column 2 title", inp("fMenuT", sv("footerMenuTitle")), "full")}
-          ${field("Column 2 links", area("fMenu", sv("footerMenu")) + `<span class="hint">One link per line: <code>Label | page</code> — e.g. <code>Shop | shop</code>, <code>Home | /</code> or a full <code>https://</code> link.</span>`, "full")}
-          ${field("Newsletter band title", inp("fBandT", sv("nlBandTitle")), "full")}${field("Newsletter band text", inp("fBandX", sv("nlBandText")), "full")}
-          ${field("Footer newsletter title", inp("fNlT", sv("footerNlTitle")))}${field("Footer newsletter text", inp("fNlX", sv("footerNlText")))}
-          ${field("Bottom note", inp("fNote", sv("footerNote")), "full")}${field("Copyright line (after © year + site name)", inp("fCopy", sv("footerCopyright")), "full")}
-        </div><button class="btn btn--primary" id="saveF" style="margin-top:18px"><i class="fa-solid fa-floppy-disk"></i> Save footer</button></div>
-        </div>`;
+        <div class="panel" style="margin-top:20px"><div class="panel__head"><h3><i class="fa-solid fa-window-maximize"></i> Header &amp; footer</h3></div><p class="muted">Logo, menus (with dropdowns), button and footer text are edited in <a class="link-arrow" href="#layout">Header &amp; Footer <i class="fa-solid fa-arrow-right"></i></a></p></div>`;
     }, after() {
-      $("#saveH").onclick = () => { Object.assign(S(), { logoText1: val("hL1"), logoText2: val("hL2"), logoIcon: val("hIcon"), headerMenu: val("hMenu"), headerCtaLabel: val("hCta"), headerCtaUrl: val("hCtaU") }); save("Header saved — it shows on every page"); };
-      $("#saveF").onclick = () => { Object.assign(S(), { footerAbout: val("fAbout"), footerCatTitle: val("fCatT"), footerPolicyTitle: val("fPolT"), footerMenuTitle: val("fMenuT"), footerMenu: val("fMenu"), nlBandTitle: val("fBandT"), nlBandText: val("fBandX"), footerNlTitle: val("fNlT"), footerNlText: val("fNlX"), footerNote: val("fNote"), footerCopyright: val("fCopy") }); save("Footer saved — it shows on every page"); };
       $("#saveS").onclick = () => { Object.assign(S(), { siteName: val("sName"), author: val("sAuthor"), tagline: val("sTag"), announcement: val("sAnn"), contactEmail: val("sContact"), formEmail: val("sForm") }); save("Settings saved"); $("#sideName").textContent = S().author; };
       $("#saveA").onclick = () => { const p1 = $("#aPass").value, p2 = $("#aPass2").value; if (p1 && p1 !== p2) return toast("Passwords don't match", "err"); if (p1 && p1.length < 6) return toast("Use at least 6 characters", "err"); S().adminEmail = val("aEmail"); if (API.online) { API.call("admin_update", { email: val("aEmail"), password: p1 }).then(() => toast("Login updated")).catch((e) => toast(esc(e.message), "err")); delete S().adminPass; Store.save(); return; } if (p1) S().adminPass = p1; save("Login updated", false); };
       $("#bk").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(DB, null, 2)], { type: "application/json" })); a.download = "patternsewer-backup-" + today() + ".json"; a.click(); };
@@ -338,7 +405,7 @@
 
   /* ---------------- Editors ---------------- */
   function editProduct(p, done) {
-    const isNew = !p; p = p || { name: "", slug: "", category: "hair-bows", level: "Beginner", price: 5, pages: 8, tagline: "", description: "", included: [], image: "", active: true, featured: DB.products.length + 1, sales: 0 };
+    const isNew = !p; p = p || { name: "", slug: "", category: (DB.categories[0] || {}).slug || "", level: "Beginner", price: 5, pages: 8, tagline: "", description: "", included: [], image: "", active: true, featured: DB.products.length + 1, sales: 0 };
     openModal(isNew ? "Add pattern" : "Edit pattern", `<div class="form-grid">
       ${field("Pattern name", inp("pName", p.name, "text", "required"), "full")}
       ${field("Category", sel("pCat", catOpts(), p.category))}${field("Skill level", sel("pLevel", ["Beginner", "Intermediate", "Advanced"], p.level))}
@@ -386,7 +453,7 @@
     };
   }
   function editFree(i, done) {
-    const isNew = i < 0; const f = isNew ? { name: "", slug: "", category: "hair-bows", status: "soon", file: "", description: "", downloads: 0 } : DB.freePatterns[i];
+    const isNew = i < 0; const f = isNew ? { name: "", slug: "", category: (DB.categories[0] || {}).slug || "", status: "soon", file: "", description: "", downloads: 0 } : DB.freePatterns[i];
     openModal(isNew ? "Add free pattern" : "Edit free pattern", `<div class="form-grid">${field("Name", inp("fName", f.name), "full")}${field("Category", sel("fCat", catOpts(), f.category))}${field("Status", sel("fStat", [["free", "Free PDF (live)"], ["soon", "Coming soon"]], f.status))}${field("PDF file path or URL", inp("fFile", f.file, "text", 'placeholder="assets/pdf/my-pattern.pdf"'), "full")}${field("Description", area("fDesc", f.description), "full")}</div>`, `<button class="btn btn--ghost" data-close>Cancel</button><button class="btn btn--primary" id="sv">Save</button>`);
     $("#sv").onclick = () => { const d = { name: val("fName"), category: val("fCat"), status: val("fStat"), file: val("fFile"), description: val("fDesc") }; if (!d.name) return toast("Please add a name", "err");
       if (isNew) DB.freePatterns.push(Object.assign(f, d, { slug: slugify(d.name) })); else Object.assign(f, d); save("Saved"); closeModal(); done(); };

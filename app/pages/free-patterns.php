@@ -10,7 +10,7 @@ layout_head(['page' => 'free-patterns', 'image' => $bow['image'] ?? '', 'jsonld'
   <div class="article-head">
     <div class="reveal"><span class="eyebrow">A thoughtful place to begin</span><h1>Free sewing patterns for your <em class="hl">sewing table</em></h1><p class="lead">Download the free fabric bow cutting guide — a printable PDF with seam allowances and a test square — and start your next lovely make today.</p>
       <div class="chips" style="margin-top:22px"><a class="chip <?= $filter === '' ? 'active' : '' ?>" href="<?= e(url('free-patterns')) ?>">All categories</a><?php foreach ($cats as $x): ?><a class="chip <?= $filter === $x ? 'active' : '' ?>" href="<?= e(url('free-patterns')) ?>?category=<?= e($x) ?>"><?= e(cat($x)['name']) ?></a><?php endforeach; ?></div></div>
-    <div class="article-media reveal reveal-z"><?= art(['slug' => 'fabric-hair-bow', 'category' => 'hair-bows', 'title' => 'Pink floral cotton hair bow on a linen sewing table', 'image' => $bow['image'] ?? '', 'eager' => true]) ?></div>
+    <div class="article-media reveal reveal-z"><?= art(['slug' => 'fabric-hair-bow', 'category' => 'bundle-patterns', 'title' => 'Pink floral cotton hair bow on a linen sewing table', 'image' => $bow['image'] ?? '', 'eager' => true]) ?></div>
   </div>
 </div></section>
 <section class="section"><div class="container">

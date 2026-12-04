@@ -59,6 +59,7 @@
     <a href="#subscribers" data-view="subscribers"><i class="fa-solid fa-envelope-open-text"></i> Subscribers</a>
     <a href="#messages" data-view="messages"><i class="fa-solid fa-inbox"></i> Messages <span class="pill-n" id="nMsgs" hidden></span></a>
     <div class="side__label">System</div>
+    <a href="#layout" data-view="layout"><i class="fa-solid fa-window-maximize"></i> Header &amp; Footer</a>
     <a href="#settings" data-view="settings"><i class="fa-solid fa-sliders"></i> Settings</a>
     <div class="side__foot">
       <a href="../" target="_blank"><i class="fa-solid fa-arrow-up-right-from-square"></i> View site</a>
