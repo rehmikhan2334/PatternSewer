@@ -55,11 +55,17 @@ jobs:
 
       - name: Start the site
         run: |
-          php -S 127.0.0.1:8000 router.php > /tmp/serve.log 2>&1 &
+          PS_REWRITE=1 php -S 127.0.0.1:8000 router.php > /tmp/serve.log 2>&1 &
           for i in $(seq 1 30); do curl -s -o /dev/null http://127.0.0.1:8000/ && break; sleep 1; done
           curl -s -o /dev/null -w "Home page status: %{http_code}\n" http://127.0.0.1:8000/
 
+      - id: pages
+        uses: actions/configure-pages@v5
+
       - name: Save every page as HTML
+        env:
+          BASE_URL: ${{ steps.pages.outputs.base_url }}
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}
         run: |
           mkdir -p site && cd site
           wget --mirror --adjust-extension --no-host-directories -e robots=off \
@@ -69,10 +75,13 @@ jobs:
           # Images, CSS, JS and PDFs
           rsync -a assets/ site/assets/
           # Point every link at the live preview address (clean URLs, no .html)
+          echo "Live address: $BASE_URL  (path: $BASE_PATH)"
+          export BP="${BASE_PATH#/}"   # e.g. PatternSewer
           find site -name '*.html' -print0 | xargs -0 perl -pi -e '
-            s#http://127\.0\.0\.1:8000/#https://rehmikhan2334.github.io/patternsewer/#g;
-            s#((?:href|src|action|srcset|data-src)=")/(?!/|patternsewer/)#$1/patternsewer/#g;
-            s#(":")\\/(?!\\/|patternsewer)#$1\\/patternsewer\\/#g;'
+            my $bp = $ENV{BP}; my $bu = $ENV{BASE_URL};
+            s#http://127\.0\.0\.1:8000/#$bu/#g;
+            s#((?:href|src|action|srcset|data-src)=")/(?!/|\Q$bp\E/)#$1/$bp/#g;
+            s#(":")\\/(?!\\/|\Q$bp\E)#$1\\/$bp\\/#g;'
           touch site/.nojekyll
           echo "Pages saved:"; find site -name '*.html' | wc -l
           find site -name '*.html' | sort | head -60
@@ -80,7 +89,6 @@ jobs:
           grep -o 'PS_CFG = [^<]*' site/index.html | head -1
           tail -5 /tmp/serve.log
 
-      - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
