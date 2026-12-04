@@ -82,6 +82,12 @@ jobs:
             s#http://127\.0\.0\.1:8000/#$bu/#g;
             s#((?:href|src|action|srcset|data-src)=")/(?!/|\Q$bp\E/)#$1/$bp/#g;
             s#("(?:base|api)":")/(?!/|\Q$bp\E)#$1/$bp/#g;'
+          # Admin dashboard (runs in its built-in browser demo mode on static hosting)
+          mkdir -p site/dashboard
+          curl -s http://127.0.0.1:8000/dashboard/ -o site/dashboard/index.html
+          rsync -a --exclude 'index.php' dashboard/ site/dashboard/
+          printf '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=%s/dashboard/"><a href="%s/dashboard/">Admin dashboard</a>\n' "$BASE_URL" "$BASE_URL" > site/admin.html
+          echo "dashboard page bytes: $(wc -c < site/dashboard/index.html)"
           # Free pattern download links (/download/slug) → open the PDF directly
           mkdir -p site/download
           mysql -h 127.0.0.1 -uroot -proot -N -B patternsewer_db \
