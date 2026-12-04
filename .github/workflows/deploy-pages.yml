@@ -81,7 +81,16 @@ jobs:
             my $bp = $ENV{BP}; my $bu = $ENV{BASE_URL};
             s#http://127\.0\.0\.1:8000/#$bu/#g;
             s#((?:href|src|action|srcset|data-src)=")/(?!/|\Q$bp\E/)#$1/$bp/#g;
-            s#(":")\\/(?!\\/|\Q$bp\E)#$1\\/$bp\\/#g;'
+            s#("(?:base|api)":")/(?!/|\Q$bp\E)#$1/$bp/#g;'
+          # Free pattern download links (/download/slug) → open the PDF directly
+          mkdir -p site/download
+          mysql -h 127.0.0.1 -uroot -proot -N -B patternsewer_db \
+            -e "SELECT slug, file FROM free_patterns WHERE status='free' AND file<>''" |
+          while IFS=$'\t' read -r slug file; do
+            case "$file" in http*) to="$file" ;; *) to="$BASE_URL/$file" ;; esac
+            printf '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=%s"><a href="%s">Download</a>\n' "$to" "$to" > "site/download/$slug.html"
+            echo "download page: $slug -> $to"
+          done
           touch site/.nojekyll
           echo "Pages saved:"; find site -name '*.html' | wc -l
           find site -name '*.html' | sort | head -60
