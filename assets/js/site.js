@@ -25,6 +25,30 @@
     setTimeout(() => { t.classList.remove("show"); setTimeout(() => t.remove(), 400); }, 3400);
   }
   window.PS = { toast };
+
+  /* ---------------- Static demo (GitHub Pages) ----------------
+     There is no PHP there, so the dashboard saves edits in this browser.
+     Apply those edits (category names, header, footer) to the page. */
+  if (CFG.static) (function demoEdits() {
+    let db; try { db = JSON.parse(store.get("ps_db_v1")); } catch (e) { db = null; }
+    if (!db) return;
+    const st = db.settings || {};
+    const has = (k) => st[k] !== undefined && String(st[k]).trim() !== "";
+    const link = (u) => { u = String(u || "").trim(); if (/^(https?:|mailto:|tel:|#)/.test(u)) return u; return url(u.replace(/\.html$/, "")); };
+    const items = (txt) => String(txt).split(/\r?\n/).map((l) => l.split("|")).filter((x) => x[0].trim()).map(([l, u]) => [l.trim(), (u || "/").trim()]);
+    const here = location.pathname.replace(/\/$/, "");
+    (db.categories || []).forEach((c) => $$(`[data-cat="${c.slug}"]`).forEach((el) => { const v = c[el.dataset.catField]; if (v) el.textContent = v; }));
+    $$("[data-s]").forEach((el) => { if (has(el.dataset.s)) el.textContent = st[el.dataset.s]; });
+    $$("[data-s-icon]").forEach((el) => { if (has(el.dataset.sIcon)) el.className = "fa-solid " + st[el.dataset.sIcon]; });
+    $$("[data-s-href]").forEach((el) => { if (has(el.dataset.sHref)) el.href = link(st[el.dataset.sHref]); });
+    if (has("headerCtaLabel") && st.headerCtaLabel.trim() === "-") $$("[data-s-href='headerCtaUrl']").forEach((el) => el.remove());
+    $$("[data-menu]").forEach((box) => {
+      const k = box.dataset.menu; if (!has(k)) return;
+      const drawer = box.dataset.menuStyle === "drawer";
+      box.innerHTML = items(st[k]).map(([l, u], i) => { const h = link(u); const on = h.replace(/\/$/, "") === here;
+        return `<a href="${esc(h)}"${drawer ? ` style="--i:${i}"` : ""} class="${on ? "active" : ""}">${esc(l)}${drawer ? '<i class="fa-solid fa-chevron-right"></i>' : ""}</a>`; }).join("");
+    });
+  })();
   const fl = $(".flash"); if (fl) setTimeout(() => toast(esc(fl.textContent), fl.dataset.flash), 300);
   $$("[data-toast]").forEach((b) => b.addEventListener("click", () => toast(esc(b.dataset.toast), "info")));
 

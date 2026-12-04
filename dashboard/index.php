@@ -18,6 +18,7 @@
 <body class="dash">
 <?php $psRewrite = getenv('PS_REWRITE') ?: ($_SERVER['PS_REWRITE'] ?? ($_SERVER['REDIRECT_PS_REWRITE'] ?? '')); ?>
 <script>window.PS_ROUTE = <?= json_encode($psRewrite ? '../' : '../index.php/') ?>;</script>
+<script>window.PS_LAYOUT = <?= json_encode(require __DIR__ . '/../app/layout-defaults.php', JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?>;</script>
 
 <!-- Login -->
 <section class="login" id="login" hidden>

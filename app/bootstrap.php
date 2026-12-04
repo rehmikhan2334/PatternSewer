@@ -107,7 +107,26 @@ function site_search(string $q): array {
     return $out;
 }
 /* Internal path or full URL from the dashboard → link */
-function href(string $u): string { return preg_match('~^(https?:|mailto:|#)~', $u) ? $u : url(preg_replace('/\.html$/', '', $u)); }
+function href(string $u): string { return preg_match('~^(https?:|mailto:|tel:|#)~', $u) ? $u : url(preg_replace('/\.html$/', '', $u)); }
+
+/* Header / footer content (editable in Dashboard → Settings, with defaults) */
+function layout_defaults(): array { static $d = null; return $d ??= require __DIR__ . '/layout-defaults.php'; }
+function opt(string $key): string {
+    global $S;
+    $v = trim((string)($S[$key] ?? ''));
+    return $v !== '' ? $v : (string)(layout_defaults()[$key] ?? '');
+}
+/* "Label | url" lines → [[label, url, path]] */
+function menu_items(string $key): array {
+    $out = [];
+    foreach (preg_split('/\r\n|\r|\n/', opt($key)) as $line) {
+        if (trim($line) === '') continue;
+        [$label, $link] = array_map('trim', array_pad(explode('|', $line, 2), 2, ''));
+        if ($label === '') continue;
+        $out[] = [$label, $link === '' ? '/' : $link, trim(preg_replace('/\.html$/', '', $link), '/')];
+    }
+    return $out;
+}
 
 require __DIR__ . '/partials.php';
 require __DIR__ . '/seo.php';

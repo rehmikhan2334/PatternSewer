@@ -15,8 +15,8 @@ layout_head([
 ], 'category', 'tutorials');
 ?>
 <section class="page-hero"><div class="container"><?= breadcrumb($crumbs) ?>
-  <div class="reveal"><span class="eyebrow"><i class="fa-solid <?= e($c['icon']) ?>"></i> Category</span><h1><?= e($c['name']) ?></h1><p class="lead"><?= e($c['blurb']) ?></p></div>
-  <div class="chips" style="margin-top:24px"><?php foreach ($D['categories'] as $x): ?><a class="chip <?= $x['slug'] === $c['slug'] ? 'active' : '' ?>" href="<?= e(url('category/' . $x['slug'])) ?>"><?= e($x['short']) ?></a><?php endforeach; ?></div>
+  <div class="reveal"><span class="eyebrow"><i class="fa-solid <?= e($c['icon']) ?>"></i> Category</span><h1 data-cat="<?= e($c['slug']) ?>" data-cat-field="name"><?= e($c['name']) ?></h1><p class="lead" data-cat="<?= e($c['slug']) ?>" data-cat-field="blurb"><?= e($c['blurb']) ?></p></div>
+  <div class="chips" style="margin-top:24px"><?php foreach ($D['categories'] as $x): ?><a class="chip <?= $x['slug'] === $c['slug'] ? 'active' : '' ?>" href="<?= e(url('category/' . $x['slug'])) ?>" data-cat="<?= e($x['slug']) ?>" data-cat-field="short"><?= e($x['short']) ?></a><?php endforeach; ?></div>
 </div></section>
 <section class="section"><div class="container">
   <div class="count-line"><span><?= count($tuts) ?> tutorial<?= count($tuts) !== 1 ? 's' : '' ?></span></div>

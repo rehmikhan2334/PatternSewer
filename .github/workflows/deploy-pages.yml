@@ -74,6 +74,9 @@ jobs:
           cd ..
           # Images, CSS, JS and PDFs
           rsync -a assets/ site/assets/
+          # Demo dashboard starts with the same data as the database
+          php tools/export-seed.php > site/assets/js/data.js
+          head -c 300 site/assets/js/data.js; echo
           # Point every link at the live preview address (clean URLs, no .html)
           echo "Live address: $BASE_URL  (path: $BASE_PATH)"
           export BP="${BASE_PATH#/}"   # e.g. PatternSewer
@@ -81,7 +84,8 @@ jobs:
             my $bp = $ENV{BP}; my $bu = $ENV{BASE_URL};
             s#http://127\.0\.0\.1:8000/#$bu/#g;
             s#((?:href|src|action|srcset|data-src)=")/(?!/|\Q$bp\E/)#$1/$bp/#g;
-            s#("(?:base|api)":")/(?!/|\Q$bp\E)#$1/$bp/#g;'
+            s#("(?:base|api)":")/(?!/|\Q$bp\E)#$1/$bp/#g;
+            s#window\.PS_CFG = \{#window.PS_CFG = {"static":true,#g;'
           # Admin dashboard (runs in its built-in browser demo mode on static hosting)
           mkdir -p site/dashboard
           curl -s http://127.0.0.1:8000/dashboard/ -o site/dashboard/index.html
@@ -101,7 +105,9 @@ jobs:
           echo "Pages saved:"; find site -name '*.html' | wc -l
           find site -name '*.html' | sort | head -60
           echo "--- sample links ---"; grep -oE '(href|src)="[^"]*"' site/index.html | sort -u | head -25
-          grep -o 'PS_CFG = [^<]*' site/index.html | head -1
+          grep -o 'PS_CFG = {[^,]*,[^,]*' site/index.html | head -1
+          echo "--- header menu ---"; grep -o '<nav class="nav__links"[^>]*>.\{0,400\}' site/index.html | head -1
+          echo "PHP warnings in pages: $(grep -rlE 'Warning</b>|Fatal error|Deprecated</b>' site | wc -l)"
           tail -5 /tmp/serve.log
 
       - uses: actions/upload-pages-artifact@v3

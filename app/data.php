@@ -9,7 +9,10 @@ function today() { return date('Y-m-d'); }
 
 const SEO_FIELDS = ['seoTitle' => 'seo_title', 'metaDescription' => 'meta_description', 'metaKeywords' => 'meta_keywords'];
 const SETTING_KEYS = ['siteName', 'tagline', 'author', 'contactEmail', 'formEmail', 'currency', 'announcement', 'siteUrl', 'keywords',
-    'ogImage', 'googleVerification', 'bingVerification', 'gaId', 'twitterHandle', 'instagram', 'pinterest', 'youtube', 'tiktok'];
+    'ogImage', 'googleVerification', 'bingVerification', 'gaId', 'twitterHandle', 'instagram', 'pinterest', 'youtube', 'tiktok',
+    // header & footer (Dashboard → Settings)
+    'logoText1', 'logoText2', 'logoIcon', 'headerMenu', 'headerCtaLabel', 'headerCtaUrl', 'nlBandTitle', 'nlBandText',
+    'footerAbout', 'footerCatTitle', 'footerMenuTitle', 'footerMenu', 'footerPolicyTitle', 'footerNlTitle', 'footerNlText', 'footerNote', 'footerCopyright'];
 
 function seo_of(array $row): array {
     $o = [];
@@ -78,7 +81,7 @@ function save_content(array $in): void {
     try {
         if (isset($in['settings']) && is_array($in['settings'])) {
             foreach (SETTING_KEYS as $k) if (array_key_exists($k, $in['settings'])) {
-                q('INSERT INTO settings (setting_key, setting_value) VALUES (?, ?) ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)', 'ss', [$k, str($in['settings'][$k], 2000)]);
+                q('INSERT INTO settings (setting_key, setting_value) VALUES (?, ?) ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)', 'ss', [$k, str($in['settings'][$k], 5000)]);
             }
         }
         if (isset($in['categories']) && is_array($in['categories'])) {

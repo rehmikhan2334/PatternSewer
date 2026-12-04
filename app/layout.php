@@ -2,7 +2,13 @@
 /* =========================================================
    PatternSewer — page layout (head, header, footer)
    ========================================================= */
-const NAV = [['', 'Home'], ['tutorials', 'Tutorials'], ['free-patterns', 'Free Patterns'], ['shop', 'Shop'], ['supplies', 'Supplies We Love'], ['about', 'About'], ['contact', 'Contact']];
+/* Logo: icon + two-part name, all editable in Dashboard → Settings → Header */
+function logo_inner(): string {
+    return '<span class="logo__mark"><i class="fa-solid ' . e(opt('logoIcon')) . '" data-s-icon="logoIcon"></i></span><span class="logo__text"><span data-s="logoText1">' . e(opt('logoText1')) . '</span><b data-s="logoText2">' . e(opt('logoText2')) . '</b></span>';
+}
+function logo_text(): string {
+    return '<span class="logo__text"><span data-s="logoText1">' . e(opt('logoText1')) . '</span><b data-s="logoText2">' . e(opt('logoText2')) . '</b></span>';
+}
 
 function layout_head(array $seo, string $page, string $active = ''): void {
     global $D, $S;
@@ -32,25 +38,25 @@ function layout_head(array $seo, string $page, string $active = ''): void {
 <?php endif; ?>
 <header class="nav" id="nav">
   <div class="container nav__inner">
-    <a href="<?= e(url()) ?>" class="logo" aria-label="<?= e($S['siteName']) ?> home"><span class="logo__mark"><i class="fa-solid fa-scissors"></i></span><span class="logo__text">Pattern<b>Sewer</b></span></a>
-    <nav class="nav__links" aria-label="Main">
-      <?php foreach (NAV as [$h, $l]): ?><a href="<?= e(url($h)) ?>" class="<?= $active === $h ? 'active' : '' ?>"<?= $active === $h ? ' aria-current="page"' : '' ?>><?= e($l) ?></a><?php endforeach; ?>
+    <a href="<?= e(url()) ?>" class="logo" aria-label="<?= e($S['siteName']) ?> home"><?= logo_inner() ?></a>
+    <nav class="nav__links" aria-label="Main" data-menu="headerMenu">
+      <?php foreach (menu_items('headerMenu') as [$l, $h, $path]): ?><a href="<?= e(href($h)) ?>" class="<?= $active === $path ? 'active' : '' ?>"<?= $active === $path ? ' aria-current="page"' : '' ?>><?= e($l) ?></a><?php endforeach; ?>
     </nav>
     <div class="nav__actions">
       <button class="icon-btn" data-open-search aria-label="Search PatternSewer"><i class="fa-solid fa-magnifying-glass"></i></button>
       <button class="icon-btn" data-theme-toggle aria-label="Toggle dark mode"><i class="fa-solid fa-moon"></i></button>
       <a class="icon-btn admin-btn" href="<?= e(url('admin')) ?>" aria-label="Admin dashboard" title="Admin dashboard" rel="nofollow"><i class="fa-solid fa-user-shield"></i></a>
       <a class="icon-btn cart-btn" href="<?= e(url('cart')) ?>" aria-label="Your bag" rel="nofollow"><i class="fa-solid fa-bag-shopping"></i><span class="cart-count">0</span></a>
-      <a href="<?= e(url('free-patterns')) ?>" class="btn btn--primary btn--sm hide-sm"><i class="fa-solid fa-gift"></i> Get Free Pattern</a>
+      <?php if (opt('headerCtaLabel') !== '-'): ?><a href="<?= e(href(opt('headerCtaUrl'))) ?>" class="btn btn--primary btn--sm hide-sm" data-s-href="headerCtaUrl"><i class="fa-solid fa-gift"></i> <span data-s="headerCtaLabel"><?= e(opt('headerCtaLabel')) ?></span></a><?php endif; ?>
       <button class="icon-btn burger" aria-label="Open menu" data-burger><span></span><span></span><span></span></button>
     </div>
   </div>
 </header>
 <div class="drawer" id="drawer" aria-hidden="true">
   <div class="drawer__panel">
-    <div class="drawer__head"><span class="logo__text">Pattern<b>Sewer</b></span><button class="icon-btn" data-burger aria-label="Close menu"><i class="fa-solid fa-xmark"></i></button></div>
-    <?php foreach (NAV as $i => [$h, $l]): ?><a href="<?= e(url($h)) ?>" style="--i:<?= $i ?>" class="<?= $active === $h ? 'active' : '' ?>"><?= e($l) ?><i class="fa-solid fa-chevron-right"></i></a><?php endforeach; ?>
-    <a href="<?= e(url('free-patterns')) ?>" class="btn btn--primary btn--block"><i class="fa-solid fa-gift"></i> Get Free Pattern</a>
+    <div class="drawer__head"><?= logo_text() ?><button class="icon-btn" data-burger aria-label="Close menu"><i class="fa-solid fa-xmark"></i></button></div>
+    <div class="drawer__menu" data-menu="headerMenu" data-menu-style="drawer"><?php foreach (menu_items('headerMenu') as $i => [$l, $h, $path]): ?><a href="<?= e(href($h)) ?>" style="--i:<?= $i ?>" class="<?= $active === $path ? 'active' : '' ?>"><?= e($l) ?><i class="fa-solid fa-chevron-right"></i></a><?php endforeach; ?></div>
+    <?php if (opt('headerCtaLabel') !== '-'): ?><a href="<?= e(href(opt('headerCtaUrl'))) ?>" class="btn btn--primary btn--block" data-s-href="headerCtaUrl"><i class="fa-solid fa-gift"></i> <span data-s="headerCtaLabel"><?= e(opt('headerCtaLabel')) ?></span></a><?php endif; ?>
     <a href="<?= e(url('admin')) ?>" class="btn btn--ghost btn--block" rel="nofollow"><i class="fa-solid fa-user-shield"></i> Admin Dashboard</a>
   </div>
 </div>
@@ -60,7 +66,7 @@ function layout_head(array $seo, string $page, string $active = ''): void {
       <input name="q" placeholder="Search tutorials, patterns, supplies…" autocomplete="off" aria-label="Search">
       <button type="button" class="icon-btn" data-close-search aria-label="Close search"><i class="fa-solid fa-xmark"></i></button></form>
     <div class="search-box__results" id="liveResults"></div>
-    <div class="search-box__tags"><?php foreach ($D['categories'] as $c): ?><a href="<?= e(url('category/' . $c['slug'])) ?>"><i class="fa-solid <?= e($c['icon']) ?>"></i> <?= e($c['short']) ?></a><?php endforeach; ?></div>
+    <div class="search-box__tags"><?php foreach ($D['categories'] as $c): ?><a href="<?= e(url('category/' . $c['slug'])) ?>"><i class="fa-solid <?= e($c['icon']) ?>"></i> <span data-cat="<?= e($c['slug']) ?>" data-cat-field="short"><?= e($c['short']) ?></span></a><?php endforeach; ?></div>
   </div>
 </div>
 <?php if ($flash): ?><div class="flash" data-flash="<?= e($flash[1]) ?>" hidden><?= e($flash[0]) ?></div><?php endif; ?>
@@ -75,26 +81,26 @@ function layout_foot(array $opts = []): void {
 </main>
 <?php if (empty($opts['no_newsletter'])): ?>
 <section class="nl-band"><div class="container nl-band__inner reveal">
-  <div><span class="eyebrow eyebrow--light">Newsletter</span><h2>A little sewing joy in your inbox</h2>
-  <p>Fresh projects, free patterns and lovely things to make — about twice a month.</p></div>
+  <div><span class="eyebrow eyebrow--light">Newsletter</span><h2 data-s="nlBandTitle"><?= e(opt('nlBandTitle')) ?></h2>
+  <p data-s="nlBandText"><?= e(opt('nlBandText')) ?></p></div>
   <?= newsletter('Newsletter band') ?>
 </div></section>
 <?php endif; ?>
 <footer class="footer">
   <div class="container footer__grid">
     <div class="footer__brand">
-      <a href="<?= e(url()) ?>" class="logo"><span class="logo__mark"><i class="fa-solid fa-scissors"></i></span><span class="logo__text">Pattern<b>Sewer</b></span></a>
-      <p>A cozy corner for beautiful stitches, thoughtful patterns and the joy of making something by hand.</p>
+      <a href="<?= e(url()) ?>" class="logo"><?= logo_inner() ?></a>
+      <p data-s="footerAbout"><?= e(opt('footerAbout')) ?></p>
       <div class="socials"><?php foreach ($social as $k => $i): ?><a href="<?= e($S[$k] ?: '#') ?>" aria-label="<?= ucfirst($k) ?>" rel="noopener" target="_blank"><i class="fa-brands <?= $i ?>"></i></a><?php endforeach; ?></div>
     </div>
-    <div><h4>Explore by category</h4><?php foreach ($D['categories'] as $c): ?><a href="<?= e(url('category/' . $c['slug'])) ?>"><?= e($c['name']) ?></a><?php endforeach; ?></div>
-    <div><h4>Around the sewing table</h4><?php foreach (array_slice(NAV, 1) as [$h, $l]): ?><a href="<?= e(url($h)) ?>"><?= e($l) ?></a><?php endforeach; ?><a href="<?= e(url('sitemap')) ?>">Site map</a><button class="linklike" data-cookie-settings>Cookie settings</button></div>
-    <div><h4>The thoughtful details</h4><?php foreach ($D['policies'] as $p): ?><a href="<?= e(url($p['slug'])) ?>"><?= e($p['title']) ?></a><?php endforeach; ?></div>
+    <div><h4 data-s="footerCatTitle"><?= e(opt('footerCatTitle')) ?></h4><?php foreach ($D['categories'] as $c): ?><a href="<?= e(url('category/' . $c['slug'])) ?>" data-cat="<?= e($c['slug']) ?>" data-cat-field="name"><?= e($c['name']) ?></a><?php endforeach; ?></div>
+    <div><h4 data-s="footerMenuTitle"><?= e(opt('footerMenuTitle')) ?></h4><div class="footer__menu" data-menu="footerMenu"><?php foreach (menu_items('footerMenu') as [$l, $h]): ?><a href="<?= e(href($h)) ?>"><?= e($l) ?></a><?php endforeach; ?></div><button class="linklike" data-cookie-settings>Cookie settings</button></div>
+    <div><h4 data-s="footerPolicyTitle"><?= e(opt('footerPolicyTitle')) ?></h4><?php foreach ($D['policies'] as $p): ?><a href="<?= e(url($p['slug'])) ?>"><?= e($p['title']) ?></a><?php endforeach; ?></div>
   </div>
-  <div class="container footer__nl"><div><h4>Join the sewing table</h4><p>Free patterns and new tutorials, straight to you.</p></div><?= newsletter('Footer', true) ?></div>
+  <div class="container footer__nl"><div><h4 data-s="footerNlTitle"><?= e(opt('footerNlTitle')) ?></h4><p data-s="footerNlText"><?= e(opt('footerNlText')) ?></p></div><?= newsletter('Footer', true) ?></div>
   <div class="container footer__bottom">
-    <p>As an affiliate, <?= e($S['siteName']) ?> may earn from qualifying purchases. <a href="<?= e(url('affiliate-disclosure')) ?>"><u>Affiliate Disclosure</u></a></p>
-    <p>© <?= date('Y') ?> <?= e($S['siteName']) ?>. Made with a love of little details. <i class="fa-solid fa-heart"></i></p>
+    <p><span data-s="footerNote"><?= e(opt('footerNote')) ?></span> <a href="<?= e(url('affiliate-disclosure')) ?>"><u>Affiliate Disclosure</u></a></p>
+    <p>© <?= date('Y') ?> <span data-s="siteName"><?= e($S['siteName']) ?></span>. <span data-s="footerCopyright"><?= e(opt('footerCopyright')) ?></span> <i class="fa-solid fa-heart"></i></p>
   </div>
 </footer>
 <button class="to-top" aria-label="Back to top"><i class="fa-solid fa-arrow-up"></i></button>

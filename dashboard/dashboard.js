@@ -10,6 +10,9 @@
   let DB = Store.all();
   const ss = { get(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }, del(k) { try { sessionStorage.removeItem(k); } catch (e) {} } };
   const S = () => DB.settings;
+  /* Header / footer text: saved value, else the site default */
+  const LD = window.PS_LAYOUT || {};
+  const sv = (k) => (S()[k] !== undefined && String(S()[k]).trim() !== "" ? S()[k] : LD[k] || "");
   const pass = () => S().adminPass || "admin123";
   const adminEmail = () => S().adminEmail || "admin@patternsewer.com";
   const today = () => new Date().toISOString().slice(0, 10);
@@ -207,7 +210,7 @@
       return `<div class="panel"><div class="table-wrap"><table class="t"><thead><tr><th>Category</th><th>Description</th><th>Tutorials</th><th>Patterns</th><th></th></tr></thead><tbody>${DB.categories.map((c, i) => `<tr><td><div class="cell-main"><span class="kpi__icon" style="background:var(--grad);width:42px;height:42px"><i class="fa-solid ${c.icon}"></i></span><b>${esc(c.name)}</b></div></td><td class="muted">${esc(c.blurb)}</td><td>${DB.tutorials.filter((t) => t.category === c.slug).length}</td><td>${DB.products.filter((p) => p.category === c.slug).length}</td><td><div class="row-actions"><a href="${PS_ROUTE}category/${c.slug}" target="_blank"><i class="fa-regular fa-eye"></i></a><button data-edit="${i}"><i class="fa-regular fa-pen-to-square"></i></button></div></td></tr>`).join("")}</tbody></table></div></div>`;
     }, after() {
       $$("[data-edit]").forEach((b) => b.addEventListener("click", () => { const c = DB.categories[+b.dataset.edit];
-        openModal("Edit category", `<div class="form-grid">${field("Name", inp("cName", c.name))}${field("Short label", inp("cShort", c.short))}${field("Icon (Font Awesome class)", inp("cIcon", c.icon) + `<span class="hint">e.g. fa-ribbon, fa-scissors</span>`)}${field("Colour tone", sel("cTone", ["rose", "violet", "gold", "mint", "sky", "ink", "coral"], c.tone))}${field("Description", area("cBlurb", c.blurb), "full")}${seoBlock(c, { url: "/category/" + c.slug, title: c.name + " Sewing Tutorials & PDF Patterns | " + S().siteName, desc: c.blurb })}</div>`, `<button class="btn btn--ghost" data-close>Cancel</button><button class="btn btn--primary" id="sv">Save</button>`);
+        openModal("Edit category", `<div class="form-grid">${field("Name", inp("cName", c.name) + `<span class="hint">Shown on the home page cards, footer and category page.</span>`)}${field("Short label", inp("cShort", c.short) + `<span class="hint">Shown in search tags and category chips.</span>`)}${field("Icon (Font Awesome class)", inp("cIcon", c.icon) + `<span class="hint">e.g. fa-ribbon, fa-scissors</span>`)}${field("Colour tone", sel("cTone", ["rose", "violet", "gold", "mint", "sky", "ink", "coral"], c.tone))}${field("Description", area("cBlurb", c.blurb), "full")}${seoBlock(c, { url: "/category/" + c.slug, title: c.name + " Sewing Tutorials & PDF Patterns | " + S().siteName, desc: c.blurb })}</div>`, `<button class="btn btn--ghost" data-close>Cancel</button><button class="btn btn--primary" id="sv">Save</button>`);
         bindSeoPreview({ title: c.name + " Sewing Tutorials & PDF Patterns | " + S().siteName, desc: c.blurb });
         $("#sv").onclick = () => { Object.assign(c, { name: val("cName"), short: val("cShort"), icon: val("cIcon"), tone: val("cTone"), blurb: val("cBlurb"), ...readSeo() }); save("Category saved"); closeModal(); route(); };
       }));
@@ -304,8 +307,27 @@
             <p class="muted">${API.online ? "Your data is saved in the MySQL database. Export a JSON backup any time." : "Data is saved in this browser. Back it up or move it to another browser with export/import."}</p>
             <div class="toolbar"><button class="btn btn--ghost btn--sm" id="bk"><i class="fa-solid fa-download"></i> Export backup</button><label class="btn btn--ghost btn--sm"><i class="fa-solid fa-upload"></i> Import backup<input type="file" id="imp" accept="application/json" hidden></label><button class="btn btn--soft btn--sm" id="rst" style="color:var(--accent)"><i class="fa-solid fa-rotate-left"></i> Reset demo data</button></div>
           </div>
-        </div></div>`;
+        </div></div>
+        <div class="settings-grid" style="margin-top:20px">
+        <div class="panel"><div class="panel__head"><h3><i class="fa-solid fa-window-maximize"></i> Header</h3><span class="muted" style="font-size:14px">Logo, menu and button at the top of every page</span></div><div class="form-grid">
+          ${field("Logo text (first part)", inp("hL1", sv("logoText1")))}${field("Logo text (bold part)", inp("hL2", sv("logoText2")))}
+          ${field("Logo icon (Font Awesome class)", inp("hIcon", sv("logoIcon")) + `<span class="hint">e.g. fa-scissors, fa-heart, fa-star</span>`, "full")}
+          ${field("Menu links", area("hMenu", sv("headerMenu")) + `<span class="hint">One link per line: <code>Label | page</code> — e.g. <code>Shop | shop</code>, <code>Home | /</code> or a full <code>https://</code> link.</span>`, "full")}
+          ${field("Button text", inp("hCta", sv("headerCtaLabel")) + `<span class="hint">Type <code>-</code> to hide the button.</span>`)}${field("Button link", inp("hCtaU", sv("headerCtaUrl")))}
+        </div><button class="btn btn--primary" id="saveH" style="margin-top:18px"><i class="fa-solid fa-floppy-disk"></i> Save header</button></div>
+        <div class="panel"><div class="panel__head"><h3><i class="fa-solid fa-table-columns"></i> Footer</h3><span class="muted" style="font-size:14px">Text, columns and links at the bottom of every page</span></div><div class="form-grid">
+          ${field("About text (under the logo)", area("fAbout", sv("footerAbout")), "full")}
+          ${field("Column 1 title (categories)", inp("fCatT", sv("footerCatTitle")))}${field("Column 3 title (policies)", inp("fPolT", sv("footerPolicyTitle")))}
+          ${field("Column 2 title", inp("fMenuT", sv("footerMenuTitle")), "full")}
+          ${field("Column 2 links", area("fMenu", sv("footerMenu")) + `<span class="hint">One link per line: <code>Label | page</code> — e.g. <code>Shop | shop</code>, <code>Home | /</code> or a full <code>https://</code> link.</span>`, "full")}
+          ${field("Newsletter band title", inp("fBandT", sv("nlBandTitle")), "full")}${field("Newsletter band text", inp("fBandX", sv("nlBandText")), "full")}
+          ${field("Footer newsletter title", inp("fNlT", sv("footerNlTitle")))}${field("Footer newsletter text", inp("fNlX", sv("footerNlText")))}
+          ${field("Bottom note", inp("fNote", sv("footerNote")), "full")}${field("Copyright line (after © year + site name)", inp("fCopy", sv("footerCopyright")), "full")}
+        </div><button class="btn btn--primary" id="saveF" style="margin-top:18px"><i class="fa-solid fa-floppy-disk"></i> Save footer</button></div>
+        </div>`;
     }, after() {
+      $("#saveH").onclick = () => { Object.assign(S(), { logoText1: val("hL1"), logoText2: val("hL2"), logoIcon: val("hIcon"), headerMenu: val("hMenu"), headerCtaLabel: val("hCta"), headerCtaUrl: val("hCtaU") }); save("Header saved — it shows on every page"); };
+      $("#saveF").onclick = () => { Object.assign(S(), { footerAbout: val("fAbout"), footerCatTitle: val("fCatT"), footerPolicyTitle: val("fPolT"), footerMenuTitle: val("fMenuT"), footerMenu: val("fMenu"), nlBandTitle: val("fBandT"), nlBandText: val("fBandX"), footerNlTitle: val("fNlT"), footerNlText: val("fNlX"), footerNote: val("fNote"), footerCopyright: val("fCopy") }); save("Footer saved — it shows on every page"); };
       $("#saveS").onclick = () => { Object.assign(S(), { siteName: val("sName"), author: val("sAuthor"), tagline: val("sTag"), announcement: val("sAnn"), contactEmail: val("sContact"), formEmail: val("sForm") }); save("Settings saved"); $("#sideName").textContent = S().author; };
       $("#saveA").onclick = () => { const p1 = $("#aPass").value, p2 = $("#aPass2").value; if (p1 && p1 !== p2) return toast("Passwords don't match", "err"); if (p1 && p1.length < 6) return toast("Use at least 6 characters", "err"); S().adminEmail = val("aEmail"); if (API.online) { API.call("admin_update", { email: val("aEmail"), password: p1 }).then(() => toast("Login updated")).catch((e) => toast(esc(e.message), "err")); delete S().adminPass; Store.save(); return; } if (p1) S().adminPass = p1; save("Login updated", false); };
       $("#bk").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(DB, null, 2)], { type: "application/json" })); a.download = "patternsewer-backup-" + today() + ".json"; a.click(); };

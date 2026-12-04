@@ -26,7 +26,7 @@ function tutorial_card(array $t): string {
     return '<article class="card tcard reveal">
       <a href="' . e($u) . '" class="card__media" aria-label="' . e($t['title']) . '">' . art($t) . '<span class="badge badge--' . strtolower($t['level']) . '">' . e($t['level']) . ' friendly</span></a>
       <div class="card__body">
-        <a class="card__cat" href="' . e(url('category/' . $c['slug'])) . '"><i class="fa-solid ' . e($c['icon']) . '"></i> ' . e($c['name']) . '</a>
+        <a class="card__cat" href="' . e(url('category/' . $c['slug'])) . '"><i class="fa-solid ' . e($c['icon']) . '"></i> <span data-cat="' . e($c['slug']) . '" data-cat-field="name">' . e($c['name']) . '</span></a>
         <h3 class="card__title"><a href="' . e($u) . '">' . e($t['title']) . '</a></h3>
         <p class="card__text">' . e($t['excerpt']) . '</p>
         <div class="card__foot"><span class="meta"><i class="fa-regular fa-clock"></i> ' . fmt_time($t['time']) . ' project</span>

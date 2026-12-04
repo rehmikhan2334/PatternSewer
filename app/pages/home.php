@@ -44,7 +44,7 @@ layout_head(['page' => 'home', 'image' => $hero, 'preload' => $hero, 'jsonld' =>
 <section class="section">
   <div class="container">
     <div class="sec-head reveal"><div><span class="eyebrow">Find your project</span><h2>What would you love to make?</h2></div><p>Pick a category and start with something small and lovely.</p></div>
-    <div class="cats"><?php foreach ($D['categories'] as $c): ?><a class="cat-tile reveal" href="<?= e(url('category/' . $c['slug'])) ?>"><i class="fa-solid <?= e($c['icon']) ?>"></i><b><?= e($c['name']) ?></b></a><?php endforeach; ?></div>
+    <div class="cats"><?php foreach ($D['categories'] as $c): ?><a class="cat-tile reveal" href="<?= e(url('category/' . $c['slug'])) ?>"><i class="fa-solid <?= e($c['icon']) ?>"></i><b data-cat="<?= e($c['slug']) ?>" data-cat-field="name"><?= e($c['name']) ?></b></a><?php endforeach; ?></div>
   </div>
 </section>
 
