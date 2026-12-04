@@ -1,0 +1,96 @@
+name: Deploy static preview to GitHub Pages
+
+# Runs the PHP + MySQL site on GitHub's server, saves every page as HTML,
+# and publishes it to https://rehmikhan2334.github.io/patternsewer/
+# (a read-only demo: cart, checkout, search and the admin dashboard need real PHP hosting)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: patternsewer_db
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -proot"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mysqli, mbstring
+
+      - name: Import the database
+        run: |
+          mysql -h 127.0.0.1 -uroot -proot patternsewer_db < database/patternsewer.sql
+          mysql -h 127.0.0.1 -uroot -proot -e "SELECT COUNT(*) AS tables_imported FROM information_schema.tables WHERE table_schema='patternsewer_db';"
+          cat > api/config.local.php <<'PHP'
+          <?php
+          define('DB_HOST', '127.0.0.1');
+          define('DB_USER', 'root');
+          define('DB_PASS', 'root');
+          define('DB_NAME', 'patternsewer_db');
+          define('DB_PORT', 3306);
+          PHP
+
+      - name: Start the site
+        run: |
+          php -S 127.0.0.1:8000 router.php > /tmp/serve.log 2>&1 &
+          for i in $(seq 1 30); do curl -s -o /dev/null http://127.0.0.1:8000/ && break; sleep 1; done
+          curl -s -o /dev/null -w "Home page status: %{http_code}\n" http://127.0.0.1:8000/
+
+      - name: Save every page as HTML
+        run: |
+          mkdir -p site && cd site
+          wget --mirror --adjust-extension --no-host-directories -e robots=off \
+               --reject-regex '(\?|/dashboard|/api/|/admin|/subscribe|/download/|/phpmyadmin)' \
+               http://127.0.0.1:8000/ http://127.0.0.1:8000/sitemap || true
+          cd ..
+          # Images, CSS, JS and PDFs
+          rsync -a assets/ site/assets/
+          # Point every link at the live preview address (clean URLs, no .html)
+          find site -name '*.html' -print0 | xargs -0 perl -pi -e '
+            s#http://127\.0\.0\.1:8000/#https://rehmikhan2334.github.io/patternsewer/#g;
+            s#((?:href|src|action|srcset|data-src)=")/(?!/|patternsewer/)#$1/patternsewer/#g;
+            s#(":")\\/(?!\\/|patternsewer)#$1\\/patternsewer\\/#g;'
+          touch site/.nojekyll
+          echo "Pages saved:"; find site -name '*.html' | wc -l
+          find site -name '*.html' | sort | head -60
+          echo "--- sample links ---"; grep -oE '(href|src)="[^"]*"' site/index.html | sort -u | head -25
+          grep -o 'PS_CFG = [^<]*' site/index.html | head -1
+          tail -5 /tmp/serve.log
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
