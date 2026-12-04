@@ -37,7 +37,24 @@
     const link = (u) => { u = String(u || "").trim(); if (/^(https?:|mailto:|tel:|#)/.test(u)) return u; return url(u.replace(/\.html$/, "")); };
     const items = (txt) => String(txt).split(/\r?\n/).map((l) => l.split("|")).filter((x) => x[0].trim()).map(([l, u]) => [l.trim(), (u || "/").trim()]);
     const here = location.pathname.replace(/\/$/, "");
-    (db.categories || []).forEach((c) => $$(`[data-cat="${c.slug}"]`).forEach((el) => { const v = c[el.dataset.catField]; if (v) el.textContent = v; }));
+    /* Category renamed in the dashboard → replace the old name everywhere on the page
+       (cards, menus, dropdowns, chips, breadcrumbs, labels, headings, page title) */
+    const orig = {}; (CFG.cats || []).forEach((c) => (orig[c.slug] = c));
+    const pairs = [];
+    (db.categories || []).forEach((c) => { const o = orig[c.slug]; if (!o) return;
+      if (c.name && o.name && c.name !== o.name) pairs.push([o.name, c.name]);
+      if (c.short && o.short && c.short !== o.short && o.short !== o.name) pairs.push([o.short, c.short]); });
+    if (pairs.length) {
+      pairs.sort((a, b) => b[0].length - a[0].length);
+      const swap = (t) => pairs.reduce((acc, [from, to]) => acc.split(from).join(to), t);
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (/^(SCRIPT|STYLE|NOSCRIPT)$/.test(n.parentNode.nodeName) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT) });
+      const nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
+      nodes.forEach((n) => { const v = swap(n.nodeValue); if (v !== n.nodeValue) n.nodeValue = v; });
+      $$("[aria-label],[title],[alt],[placeholder]").forEach((el) => ["aria-label", "title", "alt", "placeholder"].forEach((a) => { const v = el.getAttribute(a); if (v) { const w = swap(v); if (w !== v) el.setAttribute(a, w); } }));
+      document.title = swap(document.title);
+    }
+    (db.categories || []).forEach((c) => $$(`[data-cat="${c.slug}"]`).forEach((el) => { const f = el.dataset.catField, v = c[f], o = orig[c.slug];
+      if (v && (!o || o[f] === undefined || v !== o[f])) el.textContent = v; }));
     $$("[data-s]").forEach((el) => { if (has(el.dataset.s)) el.textContent = st[el.dataset.s]; });
     $$("[data-s-icon]").forEach((el) => { if (has(el.dataset.sIcon)) el.className = "fa-solid " + st[el.dataset.sIcon]; });
     $$("[data-s-href]").forEach((el) => { if (has(el.dataset.sHref)) el.href = link(st[el.dataset.sHref]); });
